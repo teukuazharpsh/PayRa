@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head') %>
+  <title>Konfigurasi - Payra</title>
+</head>
+<body class="admin-layout">
+  <%- include('_nav') %>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Konfigurasi</h1>
+    </div>
+
+    <section class="panel">
+      <h2>Pembaruan Aplikasi (OTA GitHub)</h2>
+      <p class="subtitle">
+        Tarik pembaruan kode dari repositori GitHub dan restart server secara otomatis.
+      </p>
+
+      <% if (error) { %>
+        <div class="alert alert-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <% if (cekHasil) { %>
+        <div class="alert alert-success" role="status">
+          <% if (cekHasil.jumlahPembaruan > 0) { %>
+            Tersedia <strong><%= cekHasil.jumlahPembaruan %></strong> pembaruan baru di branch <code><%= cekHasil.branch %></code>.
+          <% } else { %>
+            Aplikasi sudah menggunakan versi terbaru (<code><%= cekHasil.commit %></code>).
+          <% } %>
+        </div>
+      <% } %>
+
+      <% if (updateHasil) { %>
+        <div class="alert alert-success" role="status">
+          <% if (updateHasil.diperbarui) { %>
+            Berhasil diperbarui dari <code><%= updateHasil.commitLama %></code> ke <code><%= updateHasil.commitBaru %></code>. Server sedang restart otomatis (tunggu beberapa detik lalu muat ulang halaman).
+          <% } else { %>
+            Tidak ada pembaruan baru. Aplikasi tetap di commit <code><%= updateHasil.commitBaru %></code>.
+          <% } %>
+        </div>
+      <% } %>
+
+      <% if (gitStatus.tersedia) { %>
+        <div class="summary-grid">
+          <div class="stat-card">
+            <span class="stat-label">Branch / Commit</span>
+            <strong class="stat-value"><%= gitStatus.branch %> (<%= gitStatus.commit %>)</strong>
+            <small class="stat-sub">Terakhir: <%= gitStatus.tanggalCommit %></small>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Remote Origin</span>
+            <strong class="stat-value stat-value-url"><%= gitStatus.remote %></strong>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <form action="/admin/konfigurasi/cek" method="POST" class="inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn-outline">Cek pembaruan</button>
+          </form>
+
+          <form action="/admin/konfigurasi/update" method="POST" class="inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn-primary">Perbarui &amp; Restart</button>
+          </form>
+        </div>
+      <% } else { %>
+        <div class="alert alert-error" role="alert"><%= gitStatus.pesan %></div>
+      <% } %>
+    </section>
+
+    <section class="panel">
+      <h2>Informasi Server</h2>
+      <div class="summary-grid">
+        <div class="stat-card">
+          <span class="stat-label">Zona Waktu</span>
+          <strong class="stat-value"><%= process.env.TZ || 'Asia/Jakarta' %></strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Mode</span>
+          <strong class="stat-value"><%= process.env.NODE_ENV || 'development' %></strong>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -113,6 +113,12 @@ h2 {
   color: var(--terlambat);
 }
 
+.alert-success {
+  background: var(--lunas-bg);
+  border: 1px solid #A7D7C0;
+  color: var(--lunas);
+}
+
 .field {
   margin-bottom: 1rem;
 }
@@ -245,11 +251,20 @@ h2 {
   flex-wrap: wrap;
 }
 
+.panel h2 {
+  margin-bottom: 0.75rem;
+}
+
+.panel .subtitle {
+  margin-bottom: 1rem;
+}
+
 .stat-card {
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 1.1rem 1.25rem;
+  min-width: 0;
 }
 
 .stat-label {
@@ -264,6 +279,14 @@ h2 {
   font-size: 1.35rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.stat-value-url {
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.45;
 }
 
 .stat-sub {
@@ -685,7 +708,7 @@ th {
 
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     position: fixed;
     left: 0;
     right: 0;

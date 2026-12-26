@@ -1,10 +1,17 @@
 const express = require('express');
 const { requireAdmin } = require('../middleware/authMiddleware');
+const { closeDb } = require('../db/connection');
 const {
   hariIniJakarta,
   catatPembayaran,
   batalkanPembayaran
 } = require('../services/cicilanService');
+const {
+  cekStatusGit,
+  cekPembaruan,
+  jalankanUpdateOta,
+  jadwalkanRestart
+} = require('../services/otaService');
 const {
   parseId,
   parseBilanganBulat,
@@ -349,6 +356,66 @@ function createAdminRoutes({ db }) {
       return res.redirect(`/admin/barang/${payment.item_id}`);
     } catch (err) {
       return res.status(400).send(err.message);
+    }
+  });
+
+  // --- Konfigurasi & Update OTA ---
+  router.get('/konfigurasi', async (req, res) => {
+    res.locals.activeNav = 'konfigurasi';
+    const gitStatus = await cekStatusGit();
+    res.render('admin/konfigurasi', {
+      gitStatus,
+      cekHasil: null,
+      updateHasil: null,
+      error: null
+    });
+  });
+
+  router.post('/konfigurasi/cek', async (req, res) => {
+    res.locals.activeNav = 'konfigurasi';
+    try {
+      const cekHasil = await cekPembaruan();
+      return res.render('admin/konfigurasi', {
+        gitStatus: cekHasil,
+        cekHasil,
+        updateHasil: null,
+        error: null
+      });
+    } catch (err) {
+      const gitStatus = await cekStatusGit();
+      return res.status(400).render('admin/konfigurasi', {
+        gitStatus,
+        cekHasil: null,
+        updateHasil: null,
+        error: err.message
+      });
+    }
+  });
+
+  router.post('/konfigurasi/update', async (req, res) => {
+    res.locals.activeNav = 'konfigurasi';
+    try {
+      const updateHasil = await jalankanUpdateOta();
+      const gitStatus = await cekStatusGit();
+
+      if (updateHasil.diperbarui) {
+        jadwalkanRestart({ closeDb });
+      }
+
+      return res.render('admin/konfigurasi', {
+        gitStatus,
+        cekHasil: null,
+        updateHasil,
+        error: null
+      });
+    } catch (err) {
+      const gitStatus = await cekStatusGit();
+      return res.status(400).render('admin/konfigurasi', {
+        gitStatus,
+        cekHasil: null,
+        updateHasil: null,
+        error: err.message
+      });
     }
   });
 

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <title>Beranda - Payra</title>
+</head>
+<body>
+  <main class="auth-container">
+    <section class="card">
+      <header class="card-header">
+        <h1>Payra</h1>
+        <p class="subtitle">
+          Halo, <strong><%= user.nama %></strong>
+          (<%= user.role === 'admin' ? 'Admin' : 'User' %>).
+        </p>
+      </header>
+
+      <form action="/keluar" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn-outline btn-full">Keluar</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

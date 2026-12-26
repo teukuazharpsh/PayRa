@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head') %>
+  <title>Ringkasan - Payra</title>
+</head>
+<body class="admin-layout">
+  <%- include('_nav') %>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Ringkasan</h1>
+      <div class="admin-header-actions">
+        <a href="/admin/pembayaran" class="btn-primary desktop-only-btn">Catat pembayaran</a>
+        <form action="/keluar" method="POST" class="mobile-only-inline">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn-outline btn-sm">Keluar</button>
+        </form>
+      </div>
+    </div>
+
+    <section class="admin-stats">
+      <div class="stat-card stat-piutang">
+        <span class="stat-label">Sisa piutang</span>
+        <strong class="stat-value"><%= formatRupiah(ringkasan.sisaPiutang) %></strong>
+      </div>
+      <div class="stat-card stat-modal">
+        <span class="stat-label">Modal keluar</span>
+        <strong class="stat-value"><%= formatRupiah(ringkasan.modalKeluar) %></strong>
+      </div>
+      <div class="stat-card stat-masuk">
+        <span class="stat-label">Uang masuk</span>
+        <strong class="stat-value"><%= formatRupiah(ringkasan.uangMasuk) %></strong>
+      </div>
+    </section>
+
+    <section class="panel desktop-table-panel">
+      <div class="panel-header">
+        <h2>Daftar tagihan</h2>
+      </div>
+
+      <% if (ringkasan.daftarTagihan.length === 0) { %>
+        <p class="empty-state">Belum ada barang yang dicatat.</p>
+      <% } else { %>
+        <div class="table-wrap desktop-table">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Barang</th>
+                <th>Cicilan</th>
+                <th>Sisa</th>
+                <th>Tempo</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% ringkasan.daftarTagihan.forEach((item) => { %>
+                <tr>
+                  <td><strong><%= item.user_nama %></strong></td>
+                  <td><a href="/admin/barang/<%= item.id %>" class="item-title-link"><%= item.nama %></a></td>
+                  <td><%= item.ringkasan.cicilanKe %>/<%= item.tenor %></td>
+                  <td><%= formatRupiah(item.ringkasan.sisaTagihan) %></td>
+                  <td><%= item.ringkasan.jatuhTempoBerikutnya ? formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '-' %></td>
+                  <td>
+                    <span class="status-text status-<%= item.ringkasan.status %>">
+                      <%= item.ringkasan.status === 'lunas' ? 'Lunas' : item.ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mobile-card-list">
+          <% ringkasan.daftarTagihan.forEach((item) => { %>
+            <a href="/admin/barang/<%= item.id %>" class="mobile-tagihan-card">
+              <div class="mobile-card-left">
+                <strong><%= item.user_nama %>, <%= item.nama %></strong>
+                <span class="muted">
+                  Cicilan <%= item.ringkasan.cicilanKe %>/<%= item.tenor %><%= item.ringkasan.jatuhTempoBerikutnya ? ', tempo ' + formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '' %>
+                </span>
+              </div>
+              <div class="mobile-card-right">
+                <span class="status-text status-<%= item.ringkasan.status %>">
+                  <%= item.ringkasan.status === 'lunas' ? 'Lunas' : item.ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
+                </span>
+                <span class="muted">Sisa <%= formatRupiah(item.ringkasan.sisaTagihan) %></span>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+    <div class="mobile-cta-wrap">
+      <a href="/admin/pembayaran" class="btn-primary btn-full">Catat pembayaran</a>
+    </div>
+  </main>
+</body>
+</html>

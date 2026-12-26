@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head') %>
+  <title>Masuk - Payra</title>
+</head>
+<body>
+  <main class="auth-container">
+    <section class="card">
+      <header class="card-header">
+        <h1>Payra</h1>
+        <p class="subtitle">Masuk untuk melihat atau mengelola data cicilan.</p>
+      </header>
+
+      <div class="tabs" role="tablist">
+        <a
+          href="/masuk?tab=user"
+          class="tab-btn <%= tab === 'user' ? 'active' : '' %>"
+          data-tab="user"
+        >User</a>
+        <a
+          href="/masuk?tab=admin"
+          class="tab-btn <%= tab === 'admin' ? 'active' : '' %>"
+          data-tab="admin"
+        >Admin</a>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <form
+        id="form-user"
+        action="/masuk/user"
+        method="POST"
+        class="auth-form <%= tab === 'user' ? '' : 'hidden' %>"
+      >
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="no_hp">Nomor HP</label>
+          <input
+            id="no_hp"
+            name="no_hp"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel"
+            placeholder="08xxxxxxxxxx"
+            value="<%= values.no_hp || '' %>"
+            required
+          >
+        </div>
+        <div class="field">
+          <label for="pin">PIN (6 digit)</label>
+          <input
+            id="pin"
+            name="pin"
+            type="password"
+            inputmode="numeric"
+            maxlength="6"
+            pattern="\d{6}"
+            autocomplete="current-password"
+            placeholder="••••••"
+            required
+          >
+        </div>
+        <button type="submit" class="btn-primary btn-full">Masuk sebagai User</button>
+      </form>
+
+      <form
+        id="form-admin"
+        action="/masuk/admin"
+        method="POST"
+        class="auth-form <%= tab === 'admin' ? '' : 'hidden' %>"
+      >
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="username">Nama Pengguna</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            value="<%= values.username || '' %>"
+            required
+          >
+        </div>
+        <div class="field">
+          <label for="password">Kata Sandi</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+        <button type="submit" class="btn-primary btn-full">Masuk sebagai Admin</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/masuk.js"></script>
+</body>
+</html>

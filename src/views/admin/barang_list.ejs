@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head') %>
+  <title>Barang - Payra</title>
+</head>
+<body class="admin-layout">
+  <%- include('_nav') %>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Barang</h1>
+      <a href="/admin/barang/tambah" class="btn-primary">+ Tambah barang</a>
+    </div>
+
+    <section class="panel">
+      <% if (items.length === 0) { %>
+        <p class="empty-state">Belum ada barang yang dicatat.</p>
+      <% } else { %>
+        <div class="table-wrap desktop-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Barang</th>
+                <th>User</th>
+                <th>Modal</th>
+                <th>Total Tagihan</th>
+                <th>Sisa</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% items.forEach((item) => { %>
+                <tr>
+                  <td><strong><%= item.nama %></strong></td>
+                  <td><%= item.user_nama %></td>
+                  <td><%= formatRupiah(item.harga_modal) %></td>
+                  <td><%= formatRupiah(item.total_tagihan) %></td>
+                  <td><%= formatRupiah(item.ringkasan.sisaTagihan) %></td>
+                  <td>
+                    <span class="status-text status-<%= item.ringkasan.status %>">
+                      <%= item.ringkasan.status === 'lunas' ? 'Lunas' : item.ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
+                    </span>
+                  </td>
+                  <td class="actions-cell">
+                    <a href="/admin/barang/<%= item.id %>">Detail</a>
+                    <a href="/admin/barang/<%= item.id %>/ubah">Ubah</a>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mobile-card-list">
+          <% items.forEach((item) => { %>
+            <a href="/admin/barang/<%= item.id %>" class="mobile-tagihan-card">
+              <div class="mobile-card-left">
+                <strong><%= item.nama %></strong>
+                <span class="muted"><%= item.user_nama %> &bull; <%= item.ringkasan.cicilanKe %>/<%= item.tenor %></span>
+              </div>
+              <div class="mobile-card-right">
+                <span class="status-text status-<%= item.ringkasan.status %>">
+                  <%= item.ringkasan.status === 'lunas' ? 'Lunas' : item.ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
+                </span>
+                <span class="muted">Sisa <%= formatRupiah(item.ringkasan.sisaTagihan) %></span>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>

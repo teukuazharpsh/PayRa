@@ -1,0 +1,43 @@
+const express = require('express');
+const { requireUser } = require('../middleware/authMiddleware');
+const { formatRupiah, formatTanggalId } = require('./adminRoutes');
+const {
+  ambilDaftarBarangUser,
+  ambilDetailBarangUser
+} = require('../services/userService');
+
+function createUserRoutes({ db }) {
+  const router = express.Router();
+
+  router.use((req, res, next) => {
+    res.locals.formatRupiah = formatRupiah;
+    res.locals.formatTanggalId = formatTanggalId;
+    next();
+  });
+
+  router.get('/dasbor', requireUser, (req, res) => {
+    const items = ambilDaftarBarangUser(db, req.user.id);
+    res.render('user/dasbor', { items });
+  });
+
+  router.get('/barang/:id', requireUser, (req, res) => {
+    let detail = null;
+    try {
+      detail = ambilDetailBarangUser(db, req.params.id, req.user.id);
+    } catch {
+      return res.status(404).send('Barang tidak ditemukan.');
+    }
+
+    if (!detail) {
+      return res.status(404).send('Barang tidak ditemukan.');
+    }
+
+    return res.render('user/barang_detail', detail);
+  });
+
+  return router;
+}
+
+module.exports = {
+  createUserRoutes
+};

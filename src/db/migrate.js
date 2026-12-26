@@ -1,0 +1,115 @@
+const MIGRATIONS = [
+  {
+    id: '001_initial_schema',
+    sql: `
+      CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nama TEXT NOT NULL,
+        username TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+        no_hp TEXT,
+        dibuat_pada TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE TABLE IF NOT EXISTS items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+        nama TEXT NOT NULL,
+        harga_modal INTEGER NOT NULL CHECK (harga_modal >= 0),
+        total_tagihan INTEGER NOT NULL CHECK (total_tagihan > 0),
+        tenor INTEGER NOT NULL CHECK (tenor > 0),
+        tanggal_mulai TEXT NOT NULL,
+        tanggal_jatuh_tempo INTEGER NOT NULL CHECK (tanggal_jatuh_tempo BETWEEN 1 AND 31),
+        catatan TEXT,
+        dibuat_pada TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE TABLE IF NOT EXISTS payments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE RESTRICT,
+        jumlah INTEGER NOT NULL CHECK (jumlah > 0),
+        tanggal TEXT NOT NULL,
+        catatan TEXT,
+        dibatalkan_pada TEXT,
+        dibuat_pada TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_items_user_id ON items(user_id);
+      CREATE INDEX IF NOT EXISTS idx_payments_item_id ON payments(item_id);
+    `
+  },
+  {
+    id: '002_auth_and_sessions',
+    sql: `
+      PRAGMA foreign_keys = OFF;
+
+      CREATE TABLE users_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nama TEXT NOT NULL,
+        username TEXT UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+        no_hp TEXT UNIQUE,
+        dibuat_pada TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      INSERT INTO users_new (id, nama, username, password_hash, role, no_hp, dibuat_pada)
+      SELECT id, nama, username, password_hash, role, no_hp, dibuat_pada FROM users;
+
+      DROP TABLE users;
+      ALTER TABLE users_new RENAME TO users;
+
+      PRAGMA foreign_keys = ON;
+
+      CREATE TABLE IF NOT EXISTS sessions (
+        id TEXT PRIMARY KEY,
+        user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+        csrf_token TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        dibuat_pada TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+      CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+    `
+  },
+  {
+    id: '003_user_aktif',
+    sql: `
+      ALTER TABLE users ADD COLUMN aktif INTEGER NOT NULL DEFAULT 1;
+    `
+  }
+];
+
+function runMigrations(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS migrations (
+      id TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+
+  const cekMigrasi = db.prepare('SELECT 1 FROM migrations WHERE id = ?');
+  const catatMigrasi = db.prepare('INSERT INTO migrations (id) VALUES (?)');
+
+  for (const migration of MIGRATIONS) {
+    const sudahAda = cekMigrasi.get(migration.id);
+    if (!sudahAda) {
+      db.exec('BEGIN');
+      try {
+        db.exec(migration.sql);
+        catatMigrasi.run(migration.id);
+        db.exec('COMMIT');
+      } catch (err) {
+        db.exec('ROLLBACK');
+        throw err;
+      }
+    }
+  }
+}
+
+module.exports = {
+  MIGRATIONS,
+  runMigrations
+};

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head') %>
+  <title><%= item.nama %> - Payra</title>
+</head>
+<body class="admin-layout">
+  <%- include('_nav') %>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <div>
+        <h1><%= item.nama %></h1>
+        <p class="subtitle">User: <strong><%= item.user_nama %></strong> (<%= item.user_no_hp %>)</p>
+      </div>
+      <div class="actions-cell">
+        <a href="/admin/barang/<%= item.id %>/ubah" class="btn-outline">Ubah barang</a>
+        <a href="/admin" class="btn-outline">Kembali</a>
+      </div>
+    </div>
+
+    <section class="summary-grid">
+      <div class="stat-card">
+        <span class="stat-label">Harga modal</span>
+        <strong class="stat-value"><%= formatRupiah(item.harga_modal) %></strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Total tagihan</span>
+        <strong class="stat-value"><%= formatRupiah(item.total_tagihan) %></strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Sisa tagihan</span>
+        <strong class="stat-value"><%= formatRupiah(ringkasan.sisaTagihan) %></strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Cicilan / Status</span>
+        <strong class="stat-value">
+          <%= ringkasan.cicilanKe %>/<%= item.tenor %>
+          <span class="status-text status-<%= ringkasan.status %>">
+            <%= ringkasan.status === 'lunas' ? 'Lunas' : ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
+          </span>
+        </strong>
+        <small class="stat-sub">
+          Per bulan <%= formatRupiah(ringkasan.cicilanPerBulan) %>
+          <% if (ringkasan.jatuhTempoBerikutnya) { %>
+            &bull; Tempo <%= formatTanggalId(ringkasan.jatuhTempoBerikutnya) %>
+          <% } %>
+        </small>
+      </div>
+    </section>
+
+    <% if (ringkasan.sisaTagihan > 0) { %>
+      <section class="panel">
+        <h2>Catat pembayaran</h2>
+        <% if (error) { %>
+          <div class="alert alert-error" role="alert"><%= error %></div>
+        <% } %>
+
+        <form action="/admin/barang/<%= item.id %>/pembayaran" method="POST" class="form-grid">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field">
+            <label for="jumlah">Jumlah (Rp, maks <%= formatRupiah(ringkasan.sisaTagihan) %>)</label>
+            <input
+              id="jumlah"
+              name="jumlah"
+              type="number"
+              min="1"
+              max="<%= ringkasan.sisaTagihan %>"
+              step="1"
+              value="<%= values.jumlah ?? '' %>"
+              required
+            >
+          </div>
+          <div class="field">
+            <label for="tanggal">Tanggal bayar</label>
+            <input id="tanggal" name="tanggal" type="date" value="<%= values.tanggal || hariIni %>" required>
+          </div>
+          <div class="field">
+            <label for="catatan">Catatan (opsional)</label>
+            <input id="catatan" name="catatan" type="text" value="<%= values.catatan || '' %>">
+          </div>
+          <div class="field field-action">
+            <button type="submit" class="btn-primary">Catat pembayaran</button>
+          </div>
+        </form>
+      </section>
+    <% } %>
+
+    <section class="panel">
+      <h2>Riwayat pembayaran</h2>
+      <% if (payments.length === 0) { %>
+        <p class="empty-state">Belum ada pembayaran dicatat.</p>
+      <% } else { %>
+        <div class="table-wrap desktop-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Jumlah</th>
+                <th>Catatan</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% payments.forEach((p) => { %>
+                <tr class="<%= p.dibatalkan_pada ? 'row-cancelled' : '' %>">
+                  <td><%= formatTanggalId(p.tanggal) %></td>
+                  <td><%= formatRupiah(p.jumlah) %></td>
+                  <td><%= p.catatan || '-' %></td>
+                  <td>
+                    <span class="status-text <%= p.dibatalkan_pada ? 'status-terlambat' : 'status-lancar' %>">
+                      <%= p.dibatalkan_pada ? 'Dibatalkan' : 'Sah' %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if (!p.dibatalkan_pada) { %>
+                      <form action="/admin/pembayaran/<%= p.id %>/batalkan" method="POST" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button type="submit" class="btn-link text-danger">Batalkan</button>
+                      </form>
+                    <% } else { %>
+                      <small class="muted"><%= p.dibatalkan_pada.slice(0, 10) %></small>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mobile-card-list">
+          <% payments.forEach((p) => { %>
+            <div class="mobile-tagihan-card <%= p.dibatalkan_pada ? 'row-cancelled' : '' %>">
+              <div class="mobile-card-left">
+                <strong><%= formatRupiah(p.jumlah) %></strong>
+                <span class="muted"><%= formatTanggalId(p.tanggal) %><%= p.catatan ? ' • ' + p.catatan : '' %></span>
+              </div>
+              <div class="mobile-card-right">
+                <span class="status-text <%= p.dibatalkan_pada ? 'status-terlambat' : 'status-lancar' %>">
+                  <%= p.dibatalkan_pada ? 'Dibatalkan' : 'Sah' %>
+                </span>
+                <% if (!p.dibatalkan_pada) { %>
+                  <form action="/admin/pembayaran/<%= p.id %>/batalkan" method="POST" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn-link text-danger">Batalkan</button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>

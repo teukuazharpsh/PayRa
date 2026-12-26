@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head') %>
+  <title>Pembayaran - Payra</title>
+</head>
+<body class="admin-layout">
+  <%- include('_nav') %>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Pembayaran</h1>
+    </div>
+
+    <section class="panel">
+      <h2>Catat pembayaran</h2>
+      <% if (error) { %>
+        <div class="alert alert-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <% if (itemsAktif.length === 0) { %>
+        <p class="empty-state">Tidak ada barang dengan sisa tagihan.</p>
+      <% } else { %>
+        <form action="/admin/pembayaran" method="POST" class="form-grid">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field">
+            <label for="item_id">Barang &amp; User</label>
+            <select id="item_id" name="item_id" required>
+              <option value="">-- Pilih Barang --</option>
+              <% itemsAktif.forEach((item) => { %>
+                <option
+                  value="<%= item.id %>"
+                  <%= String(values.item_id || '') === String(item.id) ? 'selected' : '' %>
+                >
+                  <%= item.user_nama %> - <%= item.nama %> (Sisa <%= formatRupiah(item.ringkasan.sisaTagihan) %>)
+                </option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="jumlah">Jumlah (Rp)</label>
+            <input id="jumlah" name="jumlah" type="number" min="1" step="1" value="<%= values.jumlah || '' %>" required>
+          </div>
+          <div class="field">
+            <label for="tanggal">Tanggal</label>
+            <input id="tanggal" name="tanggal" type="date" value="<%= values.tanggal || hariIni %>" required>
+          </div>
+          <div class="field">
+            <label for="catatan">Catatan (Opsional)</label>
+            <input id="catatan" name="catatan" type="text" value="<%= values.catatan || '' %>">
+          </div>
+          <div class="field field-action">
+            <button type="submit" class="btn-primary">Simpan pembayaran</button>
+          </div>
+        </form>
+      <% } %>
+    </section>
+
+    <section class="panel">
+      <h2>Riwayat pembayaran terbaru</h2>
+      <% if (payments.length === 0) { %>
+        <p class="empty-state">Belum ada pembayaran dicatat.</p>
+      <% } else { %>
+        <div class="table-wrap desktop-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>User</th>
+                <th>Barang</th>
+                <th>Jumlah</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% payments.forEach((p) => { %>
+                <tr class="<%= p.dibatalkan_pada ? 'row-cancelled' : '' %>">
+                  <td><%= formatTanggalId(p.tanggal) %></td>
+                  <td><%= p.user_nama %></td>
+                  <td><a href="/admin/barang/<%= p.item_id %>" class="item-title-link"><%= p.item_nama %></a></td>
+                  <td><%= formatRupiah(p.jumlah) %></td>
+                  <td>
+                    <span class="status-text <%= p.dibatalkan_pada ? 'status-terlambat' : 'status-lancar' %>">
+                      <%= p.dibatalkan_pada ? 'Dibatalkan' : 'Sah' %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if (!p.dibatalkan_pada) { %>
+                      <form action="/admin/pembayaran/<%= p.id %>/batalkan" method="POST" class="inline-form">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button type="submit" class="btn-link text-danger">Batalkan</button>
+                      </form>
+                    <% } else { %>
+                      <span class="muted">-</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mobile-card-list">
+          <% payments.forEach((p) => { %>
+            <div class="mobile-tagihan-card <%= p.dibatalkan_pada ? 'row-cancelled' : '' %>">
+              <div class="mobile-card-left">
+                <strong><%= p.user_nama %>, <%= p.item_nama %></strong>
+                <span class="muted"><%= formatTanggalId(p.tanggal) %></span>
+              </div>
+              <div class="mobile-card-right">
+                <strong class="<%= p.dibatalkan_pada ? 'status-terlambat' : 'status-lancar' %>">
+                  <%= formatRupiah(p.jumlah) %>
+                </strong>
+                <% if (!p.dibatalkan_pada) { %>
+                  <form action="/admin/pembayaran/<%= p.id %>/batalkan" method="POST" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn-link text-danger">Batalkan</button>
+                  </form>
+                <% } else { %>
+                  <span class="muted">Dibatalkan</span>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>

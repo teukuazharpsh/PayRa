@@ -1,0 +1,24 @@
+<aside class="admin-sidebar" aria-label="Menu Admin">
+  <div class="sidebar-top">
+    <a href="/admin" class="sidebar-brand">Payra</a>
+    <nav class="sidebar-nav">
+      <a href="/admin" class="sidebar-link <%= activeNav === 'ringkasan' ? 'active' : '' %>">Ringkasan</a>
+      <a href="/admin/user" class="sidebar-link <%= activeNav === 'user' ? 'active' : '' %>">User</a>
+      <a href="/admin/barang" class="sidebar-link <%= activeNav === 'barang' ? 'active' : '' %>">Barang</a>
+      <a href="/admin/pembayaran" class="sidebar-link <%= activeNav === 'pembayaran' ? 'active' : '' %>">Pembayaran</a>
+    </nav>
+  </div>
+  <div class="sidebar-bottom">
+    <form action="/keluar" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="sidebar-logout">Keluar</button>
+    </form>
+  </div>
+</aside>
+
+<nav class="mobile-bottom-nav" aria-label="Menu Bawah">
+  <a href="/admin" class="bottom-nav-link <%= activeNav === 'ringkasan' ? 'active' : '' %>">Ringkasan</a>
+  <a href="/admin/user" class="bottom-nav-link <%= activeNav === 'user' ? 'active' : '' %>">User</a>
+  <a href="/admin/barang" class="bottom-nav-link <%= activeNav === 'barang' ? 'active' : '' %>">Barang</a>
+  <a href="/admin/pembayaran" class="bottom-nav-link <%= activeNav === 'pembayaran' ? 'active' : '' %>">Pembayaran</a>
+</nav>

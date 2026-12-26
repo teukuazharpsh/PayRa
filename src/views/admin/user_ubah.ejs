@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head') %>
+  <title>Ubah User - Payra</title>
+</head>
+<body class="admin-layout">
+  <%- include('_nav') %>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>Ubah user</h1>
+    </div>
+
+    <section class="panel narrow-panel">
+      <% if (error) { %>
+        <div class="alert alert-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <form action="/admin/user/<%= targetUser.id %>/ubah" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="nama">Nama lengkap</label>
+          <input id="nama" name="nama" type="text" value="<%= values.nama || '' %>" required>
+        </div>
+        <div class="field">
+          <label for="no_hp">Nomor HP</label>
+          <input id="no_hp" name="no_hp" type="tel" value="<%= values.no_hp || '' %>" required>
+        </div>
+        <div class="field">
+          <label for="pin">PIN baru (6 digit, kosongkan jika tidak diubah)</label>
+          <input id="pin" name="pin" type="password" inputmode="numeric" maxlength="6" pattern="\d{6}">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Simpan perubahan</button>
+          <a href="/admin/user" class="btn-outline">Batal</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

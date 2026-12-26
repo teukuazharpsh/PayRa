@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head') %>
+  <title>Cicilan Saya - Payra</title>
+</head>
+<body>
+  <div class="user-shell">
+    <header class="user-header">
+      <h1>Halo, <%= user.nama %></h1>
+      <form action="/keluar" method="POST" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn-outline">Keluar</button>
+      </form>
+    </header>
+
+    <% if (items.length === 0) { %>
+      <section class="panel">
+        <p class="empty-state">Belum ada barang cicilan yang tercatat untuk akun Anda.</p>
+      </section>
+    <% } else { %>
+      <% items.forEach((item) => { %>
+        <section class="user-item-grid">
+          <div class="panel user-progress-card">
+            <div class="user-card-head">
+              <h2><%= item.nama %></h2>
+              <% if (item.ringkasan.status === 'terlambat') { %>
+                <span class="status-text status-terlambat">Terlambat</span>
+              <% } else if (item.ringkasan.status === 'lunas') { %>
+                <span class="status-text status-lunas">Lunas</span>
+              <% } %>
+            </div>
+
+            <span class="stat-label">Sisa tagihan</span>
+            <strong class="hero-amount"><%= formatRupiah(item.ringkasan.sisaTagihan) %></strong>
+
+            <p class="cicilan-counter">
+              Sudah <strong><%= item.ringkasan.jumlahCicilanLunas %></strong> dari <strong><%= item.tenor %></strong> cicilan
+            </p>
+
+            <div class="cicilan-grid">
+              <% for (let i = 1; i <= item.tenor; i += 1) { %>
+                <% const sudahLunas = i <= item.ringkasan.jumlahCicilanLunas; %>
+                <div
+                  class="cicilan-box <%= sudahLunas ? 'lunas' : '' %>"
+                  title="Cicilan ke-<%= i %><%= sudahLunas ? ' (Lunas)' : '' %>"
+                >
+                  <% if (sudahLunas) { %>
+                    <span>&#10003; <%= i %></span>
+                  <% } else { %>
+                    <span><%= i %></span>
+                  <% } %>
+                </div>
+              <% } %>
+            </div>
+
+            <div class="user-card-footer">
+              <span class="muted">
+                <% if (item.ringkasan.jatuhTempoBerikutnya) { %>
+                  Berikutnya <%= formatTanggalId(item.ringkasan.jatuhTempoBerikutnya) %>
+                <% } else { %>
+                  Semua cicilan lunas
+                <% } %>
+              </span>
+              <strong><%= formatRupiah(item.ringkasan.cicilanPerBulan) %></strong>
+            </div>
+          </div>
+
+          <div class="panel user-history-card">
+            <h2>Riwayat pembayaran</h2>
+            <% if (item.payments.length === 0) { %>
+              <p class="empty-state">Belum ada pembayaran tercatat.</p>
+            <% } else { %>
+              <ul class="history-list">
+                <% item.payments.forEach((p, idx) => { %>
+                  <% const nomor = item.payments.length - idx; %>
+                  <li class="history-row">
+                    <div>
+                      <span>Ke-<%= nomor %>, <%= formatTanggalId(p.tanggal) %></span>
+                      <% if (p.catatan) { %>
+                        <small class="history-note"><%= p.catatan %></small>
+                      <% } %>
+                    </div>
+                    <strong class="history-amount"><%= formatRupiah(p.jumlah) %></strong>
+                  </li>
+                <% }) %>
+              </ul>
+            <% } %>
+          </div>
+
+          <div class="mobile-history-cta">
+            <a href="/barang/<%= item.id %>" class="btn-outline btn-full">Lihat riwayat pembayaran</a>
+          </div>
+        </section>
+      <% }) %>
+    <% } %>
+  </div>
+</body>
+</html>

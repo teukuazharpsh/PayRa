@@ -1,0 +1,22 @@
+{
+  "name": "payra",
+  "version": "1.0.0",
+  "description": "Aplikasi web pencatatan cicilan barang",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test",
+    "create-admin": "node src/cli/createAdmin.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0"
+  }
+}

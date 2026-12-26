@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head') %>
+  <title><%= mode === 'tambah' ? 'Tambah' : 'Ubah' %> Barang - Payra</title>
+</head>
+<body class="admin-layout">
+  <%- include('_nav') %>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1><%= mode === 'tambah' ? 'Tambah barang' : 'Ubah barang' %></h1>
+    </div>
+
+    <section class="panel narrow-panel">
+      <% if (error) { %>
+        <div class="alert alert-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <form
+        action="<%= mode === 'tambah' ? '/admin/barang' : '/admin/barang/' + item.id + '/ubah' %>"
+        method="POST"
+      >
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="field">
+          <label for="user_id">User pemilik</label>
+          <select id="user_id" name="user_id" required>
+            <option value="">-- Pilih User --</option>
+            <% users.forEach((u) => { %>
+              <option
+                value="<%= u.id %>"
+                <%= String(values.user_id || '') === String(u.id) ? 'selected' : '' %>
+              >
+                <%= u.nama %> (<%= u.no_hp %>)<%= u.aktif ? '' : ' [Nonaktif]' %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="nama">Nama barang</label>
+          <input id="nama" name="nama" type="text" value="<%= values.nama || '' %>" required>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="harga_modal">Harga modal (Rp)</label>
+            <input id="harga_modal" name="harga_modal" type="number" min="0" step="1" value="<%= values.harga_modal ?? '' %>" required>
+          </div>
+          <div class="field">
+            <label for="total_tagihan">Total tagihan tetap (Rp)</label>
+            <input id="total_tagihan" name="total_tagihan" type="number" min="1" step="1" value="<%= values.total_tagihan ?? '' %>" required>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="tenor">Tenor (bulan)</label>
+            <input id="tenor" name="tenor" type="number" min="1" step="1" value="<%= values.tenor ?? '' %>" required>
+          </div>
+          <div class="field">
+            <label for="tanggal_mulai">Tanggal mulai</label>
+            <input id="tanggal_mulai" name="tanggal_mulai" type="date" value="<%= values.tanggal_mulai || '' %>" required>
+          </div>
+          <div class="field">
+            <label for="tanggal_jatuh_tempo">Tanggal jatuh tempo (1-31)</label>
+            <input id="tanggal_jatuh_tempo" name="tanggal_jatuh_tempo" type="number" min="1" max="31" step="1" value="<%= values.tanggal_jatuh_tempo ?? '' %>" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="catatan">Catatan (opsional)</label>
+          <textarea id="catatan" name="catatan" rows="2"><%= values.catatan || '' %></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">
+            <%= mode === 'tambah' ? 'Simpan barang' : 'Simpan perubahan' %>
+          </button>
+          <a href="<%= mode === 'tambah' ? '/admin/barang' : '/admin/barang/' + item.id %>" class="btn-outline">Batal</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head') %>
+  <title>User - Payra</title>
+</head>
+<body class="admin-layout">
+  <%- include('_nav') %>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>User</h1>
+    </div>
+
+    <section class="panel">
+      <h2>Tambah user baru</h2>
+      <% if (error) { %>
+        <div class="alert alert-error" role="alert"><%= error %></div>
+      <% } %>
+
+      <form action="/admin/user" method="POST" class="form-grid">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="nama">Nama lengkap</label>
+          <input id="nama" name="nama" type="text" value="<%= values.nama || '' %>" required>
+        </div>
+        <div class="field">
+          <label for="no_hp">Nomor HP</label>
+          <input id="no_hp" name="no_hp" type="tel" placeholder="08xxxxxxxxxx" value="<%= values.no_hp || '' %>" required>
+        </div>
+        <div class="field">
+          <label for="pin">PIN (6 digit)</label>
+          <input id="pin" name="pin" type="password" inputmode="numeric" maxlength="6" pattern="\d{6}" required>
+        </div>
+        <div class="field field-action">
+          <button type="submit" class="btn-primary">Tambah user</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Daftar user</h2>
+      <% if (users.length === 0) { %>
+        <p class="empty-state">Belum ada user terdaftar.</p>
+      <% } else { %>
+        <div class="table-wrap desktop-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Nomor HP</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% users.forEach((u) => { %>
+                <tr>
+                  <td><strong><%= u.nama %></strong></td>
+                  <td><%= u.no_hp %></td>
+                  <td>
+                    <span class="status-text <%= u.aktif ? 'status-lancar' : 'status-terlambat' %>">
+                      <%= u.aktif ? 'Aktif' : 'Nonaktif' %>
+                    </span>
+                  </td>
+                  <td class="actions-cell">
+                    <a href="/admin/user/<%= u.id %>/ubah">Ubah</a>
+                    <form action="/admin/user/<%= u.id %>/status" method="POST" class="inline-form">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="aktif" value="<%= u.aktif ? '0' : '1' %>">
+                      <button type="submit" class="btn-link">
+                        <%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mobile-card-list">
+          <% users.forEach((u) => { %>
+            <div class="mobile-tagihan-card">
+              <div class="mobile-card-left">
+                <strong><%= u.nama %></strong>
+                <span class="muted"><%= u.no_hp %></span>
+              </div>
+              <div class="mobile-card-right">
+                <span class="status-text <%= u.aktif ? 'status-lancar' : 'status-terlambat' %>">
+                  <%= u.aktif ? 'Aktif' : 'Nonaktif' %>
+                </span>
+                <div class="actions-cell">
+                  <a href="/admin/user/<%= u.id %>/ubah">Ubah</a>
+                  <form action="/admin/user/<%= u.id %>/status" method="POST" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="aktif" value="<%= u.aktif ? '0' : '1' %>">
+                    <button type="submit" class="btn-link">
+                      <%= u.aktif ? 'Nonaktifkan' : 'Aktifkan' %>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>

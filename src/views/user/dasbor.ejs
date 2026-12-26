@@ -8,10 +8,13 @@
   <div class="user-shell">
     <header class="user-header">
       <h1>Halo, <%= user.nama %></h1>
-      <form action="/keluar" method="POST" class="inline-form">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button type="submit" class="btn-outline">Keluar</button>
-      </form>
+      <div class="actions-cell">
+        <button type="button" class="btn-outline btn-sm" data-theme-toggle>Mode Gelap</button>
+        <form action="/keluar" method="POST" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn-outline">Keluar</button>
+        </form>
+      </div>
     </header>
 
     <% if (items.length === 0) { %>

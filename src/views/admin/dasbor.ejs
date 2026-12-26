@@ -12,6 +12,7 @@
       <h1>Ringkasan</h1>
       <div class="admin-header-actions">
         <a href="/admin/pembayaran" class="btn-primary desktop-only-btn">Catat pembayaran</a>
+        <button type="button" class="btn-outline btn-sm mobile-only-inline" data-theme-toggle>Mode Gelap</button>
         <form action="/keluar" method="POST" class="mobile-only-inline">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <button type="submit" class="btn-outline btn-sm">Keluar</button>

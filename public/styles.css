@@ -10,6 +10,25 @@
   --sidebar-bg: #0E1A30;
   --card-bg: #FFFFFF;
   --border: #DCE3EE;
+  --input-bg: #FFFFFF;
+  --code-bg: #E2E8F0;
+}
+
+html[data-theme="dark"] {
+  --bg: #0B1220;
+  --text: #E6EDF7;
+  --muted: #94A3B8;
+  --accent: #4C74F5;
+  --accent-hover: #3B63E0;
+  --lunas: #34D399;
+  --lunas-bg: rgba(52, 211, 153, 0.14);
+  --terlambat: #F87171;
+  --sidebar-bg: #080E1A;
+  --card-bg: #111B2E;
+  --border: #22304A;
+  --input-bg: #0F172A;
+  --code-bg: #1E293B;
+  color-scheme: dark;
 }
 
 * {
@@ -363,6 +382,80 @@ h2 {
 .sidebar-link.active {
   background: var(--accent);
   color: #FFFFFF;
+}
+
+.sidebar-theme-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 0.5rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  color: #CBD5E1;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sidebar-theme-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+.auth-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+code {
+  background: var(--code-bg);
+  padding: 0.15rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.875em;
+}
+
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] .btn-outline,
+html[data-theme="dark"] .cicilan-box,
+html[data-theme="dark"] .calc-btn,
+html[data-theme="dark"] .mobile-bottom-nav {
+  background: var(--input-bg);
+}
+
+html[data-theme="dark"] .cicilan-box {
+  border-color: #3B4C6B;
+}
+
+html[data-theme="dark"] .cicilan-box.lunas {
+  border-color: var(--lunas);
+  background: var(--lunas-bg);
+}
+
+html[data-theme="dark"] .calc-btn-muted {
+  background: var(--card-bg);
+}
+
+html[data-theme="dark"] .calc-btn-op {
+  background: rgba(76, 116, 245, 0.16);
+  border-color: rgba(76, 116, 245, 0.35);
+}
+
+html[data-theme="dark"] .history-row {
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .alert-error {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+html[data-theme="dark"] .alert-success {
+  background: var(--lunas-bg);
+  border-color: rgba(52, 211, 153, 0.35);
 }
 
 .sidebar-logout {

@@ -11,10 +11,13 @@
         <a href="/dasbor" class="btn-outline">Kembali</a>
         <h1><%= item.nama %></h1>
       </div>
-      <form action="/keluar" method="POST" class="inline-form">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button type="submit" class="btn-outline">Keluar</button>
-      </form>
+      <div class="actions-cell">
+        <button type="button" class="btn-outline btn-sm" data-theme-toggle>Mode Gelap</button>
+        <form action="/keluar" method="POST" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn-outline">Keluar</button>
+        </form>
+      </div>
     </header>
 
     <section class="user-item-grid">

@@ -621,9 +621,22 @@ th {
 /* Form Tambah Barang + Kalkulator */
 .barang-form-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 340px);
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 1.25rem;
   align-items: start;
+}
+
+.barang-form-layout .panel {
+  margin-bottom: 0;
+  padding: 1.1rem 1.25rem;
+}
+
+.barang-form-layout .field {
+  margin-bottom: 0.75rem;
+}
+
+.barang-form-layout textarea {
+  min-height: 44px;
 }
 
 .calc-screen {

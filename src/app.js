@@ -34,7 +34,8 @@ function createApp({ db, rateLimiter } = {}) {
           fontSrc: ["'self'", 'https://fonts.gstatic.com'],
           imgSrc: ["'self'", 'data:'],
           formAction: ["'self'"],
-          frameAncestors: ["'none'"]
+          frameAncestors: ["'none'"],
+          upgradeInsecureRequests: null
         }
       }
     })

@@ -34,6 +34,7 @@ test('alur utama: admin kelola user/barang/pembayaran, user pantau cicilan, helm
     assert.equal(res404.status, 404);
     assert.ok(res404.headers.get('x-content-type-options') === 'nosniff');
     assert.ok(res404.headers.get('content-security-policy'));
+    assert.ok(!res404.headers.get('content-security-policy').includes('upgrade-insecure-requests'));
     assert.equal(res404.headers.get('x-powered-by'), null);
     const html404 = await res404.text();
     assert.ok(html404.includes('Halaman Tidak Ditemukan'));

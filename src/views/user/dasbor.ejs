@@ -76,7 +76,7 @@
                   <% const nomor = item.payments.length - idx; %>
                   <li class="history-row">
                     <div>
-                      <span>Ke-<%= nomor %>, <%= formatTanggalId(p.tanggal) %></span>
+                      <span>Ke-<%= nomor %>, <%= formatTanggalId(p.tanggal) %> (<%= p.metode || 'CASH' %>)</span>
                       <% if (p.catatan) { %>
                         <small class="history-note"><%= p.catatan %></small>
                       <% } %>

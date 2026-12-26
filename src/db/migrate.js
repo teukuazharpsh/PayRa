@@ -79,6 +79,12 @@ const MIGRATIONS = [
     sql: `
       ALTER TABLE users ADD COLUMN aktif INTEGER NOT NULL DEFAULT 1;
     `
+  },
+  {
+    id: '004_payment_metode',
+    sql: `
+      ALTER TABLE payments ADD COLUMN metode TEXT NOT NULL DEFAULT 'CASH';
+    `
   }
 ];
 

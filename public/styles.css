@@ -379,14 +379,15 @@ h2 {
 
 .admin-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
   margin-bottom: 1.25rem;
 }
 
-.admin-stats .stat-piutang { order: 3; }
+.admin-stats .stat-piutang { order: 4; }
 .admin-stats .stat-modal { order: 1; }
 .admin-stats .stat-masuk { order: 2; }
+.admin-stats .stat-cicilan { order: 3; }
 
 .summary-grid {
   display: grid;
@@ -760,6 +761,11 @@ th {
 
   .admin-stats .stat-masuk {
     order: 3;
+  }
+
+  .admin-stats .stat-cicilan {
+    order: 4;
+    grid-column: 1 / -1;
   }
 
   .desktop-table-panel {

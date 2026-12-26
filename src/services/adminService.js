@@ -296,6 +296,7 @@ function ambilRingkasanAdmin(db, hariIni = hariIniJakarta()) {
   let modalKeluar = 0;
   let uangMasuk = 0;
   let sisaPiutang = 0;
+  let totalCicilanPerBulan = 0;
 
   const daftarTagihan = items.map((item) => {
     const payments = paymentsByItem.get(item.id) || [];
@@ -303,6 +304,12 @@ function ambilRingkasanAdmin(db, hariIni = hariIniJakarta()) {
     modalKeluar += item.harga_modal;
     uangMasuk += ringkasan.totalTerbayar;
     sisaPiutang += ringkasan.sisaTagihan;
+    if (ringkasan.sisaTagihan > 0) {
+      totalCicilanPerBulan +=
+        ringkasan.cicilanKe === item.tenor
+          ? ringkasan.cicilanTerakhir
+          : ringkasan.cicilanPerBulan;
+    }
 
     return {
       ...item,
@@ -314,6 +321,7 @@ function ambilRingkasanAdmin(db, hariIni = hariIniJakarta()) {
     modalKeluar,
     uangMasuk,
     sisaPiutang,
+    totalCicilanPerBulan,
     daftarTagihan
   };
 }

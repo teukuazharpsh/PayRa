@@ -178,3 +178,39 @@ test('tolak pembayaran yang melebihi sisa tagihan', () => {
     db.close();
   }
 });
+
+test('metode pembayaran mendukung CASH dan Transfer serta menolak metode lain', () => {
+  const { db, userId } = setupDb();
+  try {
+    const item = buatItem(db, userId, { total_tagihan: 500000, tenor: 2 });
+
+    const pCash = catatPembayaran(db, {
+      itemId: item.id,
+      jumlah: 100000,
+      tanggal: '2026-02-10',
+      metode: 'CASH'
+    });
+    assert.equal(pCash.metode, 'CASH');
+
+    const pTransfer = catatPembayaran(db, {
+      itemId: item.id,
+      jumlah: 100000,
+      tanggal: '2026-02-11',
+      metode: 'Transfer'
+    });
+    assert.equal(pTransfer.metode, 'Transfer');
+
+    assert.throws(
+      () =>
+        catatPembayaran(db, {
+          itemId: item.id,
+          jumlah: 100000,
+          tanggal: '2026-02-12',
+          metode: 'Kripto'
+        }),
+      /CASH atau Transfer/
+    );
+  } finally {
+    db.close();
+  }
+});

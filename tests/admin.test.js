@@ -124,6 +124,7 @@ test('adminService: tambah/ubah barang, catat/batalkan pembayaran, dan ringkasan
     assert.equal(ringkasan.modalKeluar, 2000000);
     assert.equal(ringkasan.uangMasuk, 400000);
     assert.equal(ringkasan.sisaPiutang, 2000000);
+    assert.equal(ringkasan.totalCicilanPerBulan, 400000);
     assert.equal(ringkasan.daftarTagihan.length, 1);
     assert.equal(p1.id > 0, true);
   } finally {

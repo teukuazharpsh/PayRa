@@ -32,6 +32,10 @@
         <span class="stat-label">Uang masuk</span>
         <strong class="stat-value"><%= formatRupiah(ringkasan.uangMasuk) %></strong>
       </div>
+      <div class="stat-card stat-cicilan">
+        <span class="stat-label">Cicilan / bulan</span>
+        <strong class="stat-value"><%= formatRupiah(ringkasan.totalCicilanPerBulan) %></strong>
+      </div>
     </section>
 
     <section class="panel desktop-table-panel">
@@ -49,6 +53,7 @@
                 <th>User</th>
                 <th>Barang</th>
                 <th>Cicilan</th>
+                <th>Per Bulan</th>
                 <th>Sisa</th>
                 <th>Tempo</th>
                 <th>Status</th>
@@ -56,10 +61,12 @@
             </thead>
             <tbody>
               <% ringkasan.daftarTagihan.forEach((item) => { %>
+                <% const bayarPerBulan = item.ringkasan.cicilanKe === item.tenor ? item.ringkasan.cicilanTerakhir : item.ringkasan.cicilanPerBulan; %>
                 <tr>
                   <td><strong><%= item.user_nama %></strong></td>
                   <td><a href="/admin/barang/<%= item.id %>" class="item-title-link"><%= item.nama %></a></td>
                   <td><%= item.ringkasan.cicilanKe %>/<%= item.tenor %></td>
+                  <td><%= formatRupiah(bayarPerBulan) %></td>
                   <td><%= formatRupiah(item.ringkasan.sisaTagihan) %></td>
                   <td><%= item.ringkasan.jatuhTempoBerikutnya ? formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '-' %></td>
                   <td>
@@ -75,11 +82,12 @@
 
         <div class="mobile-card-list">
           <% ringkasan.daftarTagihan.forEach((item) => { %>
+            <% const bayarPerBulan = item.ringkasan.cicilanKe === item.tenor ? item.ringkasan.cicilanTerakhir : item.ringkasan.cicilanPerBulan; %>
             <a href="/admin/barang/<%= item.id %>" class="mobile-tagihan-card">
               <div class="mobile-card-left">
                 <strong><%= item.user_nama %>, <%= item.nama %></strong>
                 <span class="muted">
-                  Cicilan <%= item.ringkasan.cicilanKe %>/<%= item.tenor %><%= item.ringkasan.jatuhTempoBerikutnya ? ', tempo ' + formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '' %>
+                  Cicilan <%= item.ringkasan.cicilanKe %>/<%= item.tenor %> &bull; <%= formatRupiah(bayarPerBulan) %>/bln<%= item.ringkasan.jatuhTempoBerikutnya ? ', tempo ' + formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '' %>
                 </span>
               </div>
               <div class="mobile-card-right">

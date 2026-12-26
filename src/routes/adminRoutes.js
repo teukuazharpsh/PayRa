@@ -300,7 +300,9 @@ function createAdminRoutes({ db }) {
         ? req.body.catatan.trim()
         : null;
 
-      catatPembayaran(db, { itemId, jumlah, tanggal, catatan });
+      const metode = req.body.metode || 'CASH';
+
+      catatPembayaran(db, { itemId, jumlah, tanggal, catatan, metode });
       return res.redirect('/admin/pembayaran');
     } catch (err) {
       const ringkasan = ambilRingkasanAdmin(db);
@@ -343,11 +345,14 @@ function createAdminRoutes({ db }) {
         ? req.body.catatan.trim()
         : null;
 
+      const metode = req.body.metode || 'CASH';
+
       catatPembayaran(db, {
         itemId: detail.item.id,
         jumlah,
         tanggal,
-        catatan
+        catatan,
+        metode
       });
       return res.redirect(`/admin/barang/${detail.item.id}`);
     } catch (err) {

@@ -106,6 +106,13 @@ function hitungRingkasanItem(item, payments = [], hariIni = hariIniJakarta()) {
   };
 }
 
+function validasiMetodePembayaran(metode = 'CASH') {
+  const teks = typeof metode === 'string' ? metode.trim().toLowerCase() : '';
+  if (teks === 'cash') return 'CASH';
+  if (teks === 'transfer') return 'Transfer';
+  throw new Error('Metode pembayaran harus CASH atau Transfer');
+}
+
 function validasiPembayaran(sisaTagihan, jumlah) {
   if (!Number.isInteger(jumlah) || jumlah <= 0) {
     throw new Error('Jumlah pembayaran harus bilangan bulat lebih dari 0');
@@ -115,7 +122,8 @@ function validasiPembayaran(sisaTagihan, jumlah) {
   }
 }
 
-function catatPembayaran(db, { itemId, jumlah, tanggal, catatan = null }) {
+function catatPembayaran(db, { itemId, jumlah, tanggal, catatan = null, metode = 'CASH' }) {
+  const metodeSah = validasiMetodePembayaran(metode);
   db.exec('BEGIN IMMEDIATE');
   try {
     const item = db.prepare('SELECT * FROM items WHERE id = ?').get(itemId);
@@ -133,8 +141,10 @@ function catatPembayaran(db, { itemId, jumlah, tanggal, catatan = null }) {
     validasiPembayaran(sisaTagihan, jumlah);
 
     const result = db
-      .prepare('INSERT INTO payments (item_id, jumlah, tanggal, catatan) VALUES (?, ?, ?, ?)')
-      .run(itemId, jumlah, tanggal, catatan);
+      .prepare(
+        'INSERT INTO payments (item_id, jumlah, tanggal, catatan, metode) VALUES (?, ?, ?, ?, ?)'
+      )
+      .run(itemId, jumlah, tanggal, catatan, metodeSah);
 
     const payment = db
       .prepare('SELECT * FROM payments WHERE id = ?')

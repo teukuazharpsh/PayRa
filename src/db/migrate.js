@@ -1,3 +1,5 @@
+const { generateKodeAcakUnik } = require('../services/authService');
+
 const MIGRATIONS = [
   {
     id: '001_initial_schema',
@@ -85,6 +87,13 @@ const MIGRATIONS = [
     sql: `
       ALTER TABLE payments ADD COLUMN metode TEXT NOT NULL DEFAULT 'CASH';
     `
+  },
+  {
+    id: '005_user_kode_acak',
+    sql: `
+      ALTER TABLE users ADD COLUMN kode_acak TEXT;
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_users_kode_acak ON users(kode_acak) WHERE kode_acak IS NOT NULL;
+    `
   }
 ];
 
@@ -111,6 +120,25 @@ function runMigrations(db) {
         db.exec('ROLLBACK');
         throw err;
       }
+    }
+  }
+
+  // Isi kode_acak untuk semua user yang belum memilikinya (termasuk database lama)
+  const usersTanpaKode = db
+    .prepare("SELECT id FROM users WHERE role = 'user' AND (kode_acak IS NULL OR kode_acak = '')")
+    .all();
+
+  if (usersTanpaKode.length > 0) {
+    const updateKode = db.prepare('UPDATE users SET kode_acak = ? WHERE id = ?');
+    db.exec('BEGIN');
+    try {
+      for (const u of usersTanpaKode) {
+        updateKode.run(generateKodeAcakUnik(db), u.id);
+      }
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
     }
   }
 }

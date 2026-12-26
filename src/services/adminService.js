@@ -1,7 +1,8 @@
 const {
   normalisasiNoHp,
   validasiPin,
-  hashRahasia
+  hashRahasia,
+  generateKodeAcakUnik
 } = require('./authService');
 const {
   hariIniJakarta,
@@ -48,7 +49,7 @@ function validasiTanggalIso(raw, label = 'Tanggal') {
 function daftarUser(db) {
   return db
     .prepare(
-      `SELECT id, nama, no_hp, aktif, dibuat_pada
+      `SELECT id, nama, no_hp, kode_acak, aktif, dibuat_pada
        FROM users
        WHERE role = 'user'
        ORDER BY aktif DESC, nama ASC, id ASC`
@@ -59,7 +60,7 @@ function daftarUser(db) {
 function ambilUserById(db, id) {
   const userId = parseId(id, 'ID user');
   return db
-    .prepare("SELECT id, nama, no_hp, role, aktif, dibuat_pada FROM users WHERE id = ? AND role = 'user'")
+    .prepare("SELECT id, nama, no_hp, kode_acak, role, aktif, dibuat_pada FROM users WHERE id = ? AND role = 'user'")
     .get(userId) || null;
 }
 
@@ -70,17 +71,23 @@ async function tambahUser(db, { nama, no_hp, pin }) {
   }
 
   const hpBersih = normalisasiNoHp(no_hp);
-  const pinBersih = validasiPin(typeof pin === 'string' ? pin.trim() : '');
+  const pinTeks = typeof pin === 'string' ? pin.trim() : '';
+  if (pinTeks.length > 0) {
+    validasiPin(pinTeks);
+  }
 
   const duplikat = db.prepare('SELECT id FROM users WHERE no_hp = ?').get(hpBersih);
   if (duplikat) {
     throw new Error('Nomor HP sudah terdaftar');
   }
 
-  const pinHash = await hashRahasia(pinBersih);
+  const pinHash = await hashRahasia(pinTeks || '000000');
+  const kodeAcak = generateKodeAcakUnik(db);
   const res = db
-    .prepare('INSERT INTO users (nama, no_hp, password_hash, role, aktif) VALUES (?, ?, ?, ?, 1)')
-    .run(namaBersih, hpBersih, pinHash, 'user');
+    .prepare(
+      'INSERT INTO users (nama, no_hp, password_hash, role, aktif, kode_acak) VALUES (?, ?, ?, ?, 1, ?)'
+    )
+    .run(namaBersih, hpBersih, pinHash, 'user', kodeAcak);
 
   return ambilUserById(db, res.lastInsertRowid);
 }

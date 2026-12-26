@@ -76,8 +76,9 @@ test('alur utama: admin kelola user/barang/pembayaran, user pantau cicilan, helm
     });
     assert.equal(resTambahUser.status, 302);
 
-    const userRow = db.prepare("SELECT id FROM users WHERE no_hp = '081999888777'").get();
+    const userRow = db.prepare("SELECT id, kode_acak FROM users WHERE no_hp = '081999888777'").get();
     assert.ok(userRow);
+    assert.equal(userRow.kode_acak.length, 9);
 
     // 4. Admin tambah barang untuk Tono
     const resTambahBarang = await fetch(`${baseUrl}/admin/barang`, {
@@ -125,8 +126,9 @@ test('alur utama: admin kelola user/barang/pembayaran, user pantau cicilan, helm
       headers: { cookie: cookieUserPre, 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         _csrf: csrfUserPre,
-        no_hp: '081999888777',
-        pin: '135790'
+        kode_1: userRow.kode_acak.slice(0, 3),
+        kode_2: userRow.kode_acak.slice(3, 6),
+        kode_3: userRow.kode_acak.slice(6, 9)
       })
     });
     assert.equal(resLoginUser.status, 302);

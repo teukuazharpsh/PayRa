@@ -6,7 +6,7 @@ const { tambahUser, tambahBarang } = require('../src/services/adminService');
 const { catatPembayaran } = require('../src/services/cicilanService');
 const { createApp } = require('../src/app');
 
-async function loginSebagaiUser(baseUrl, noHp, pin) {
+async function loginSebagaiUser(baseUrl, kodeAcak) {
   const resMasuk = await fetch(`${baseUrl}/masuk`);
   const htmlMasuk = await resMasuk.text();
   const cookie = (resMasuk.headers.get('set-cookie') || '').split(';')[0];
@@ -16,7 +16,12 @@ async function loginSebagaiUser(baseUrl, noHp, pin) {
     method: 'POST',
     redirect: 'manual',
     headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ _csrf: csrf, no_hp: noHp, pin })
+    body: new URLSearchParams({
+      _csrf: csrf,
+      kode_1: kodeAcak.slice(0, 3),
+      kode_2: kodeAcak.slice(3, 6),
+      kode_3: kodeAcak.slice(6, 9)
+    })
   });
   assert.equal(resLogin.status, 302);
   return (resLogin.headers.get('set-cookie') || '').split(';')[0];
@@ -70,7 +75,7 @@ test('halaman user menampilkan progres cicilan dan mencegah akses data user lain
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
-    const cookieA = await loginSebagaiUser(baseUrl, '081111111111', '111111');
+    const cookieA = await loginSebagaiUser(baseUrl, userA.kode_acak);
 
     // 1. User A melihat dasbornya sendiri
     const resDasbor = await fetch(`${baseUrl}/dasbor`, {

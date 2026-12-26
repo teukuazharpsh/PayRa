@@ -4,9 +4,12 @@ const { createDatabase } = require('../src/db/connection');
 const { runMigrations } = require('../src/db/migrate');
 const {
   normalisasiNoHp,
+  normalisasiKodeAcak,
+  formatKodeAcak,
   hashRahasia,
   buatAdminPertama,
   loginUser,
+  loginUserByKode,
   loginAdmin
 } = require('../src/services/authService');
 const { createLoginRateLimiter } = require('../src/services/rateLimitService');
@@ -80,8 +83,12 @@ test('alur masuk HTTP: cookie httpOnly, perlindungan CSRF, rate limit, dan kelua
   const db = createDatabase(':memory:');
   runMigrations(db);
   const pinHash = await hashRahasia('246810');
-  db.prepare('INSERT INTO users (nama, no_hp, password_hash, role) VALUES (?, ?, ?, ?)')
-    .run('Andi', '081122334455', pinHash, 'user');
+  db.prepare('INSERT INTO users (nama, no_hp, password_hash, role, kode_acak) VALUES (?, ?, ?, ?, ?)')
+    .run('Andi', '081122334455', pinHash, 'user', '2A34GH1AA');
+
+  assert.equal(formatKodeAcak('2A34GH1AA'), '2A3 4GH 1AA');
+  assert.equal(normalisasiKodeAcak('2a3 4gh 1aa'), '2A34GH1AA');
+  assert.ok(await loginUserByKode(db, '2A3 4GH 1AA'));
 
   const limiter = createLoginRateLimiter({ maxAttempts: 3, windowMs: 60000 });
   const app = createApp({ db, rateLimiter: limiter });
@@ -94,7 +101,7 @@ test('alur masuk HTTP: cookie httpOnly, perlindungan CSRF, rate limit, dan kelua
     const resTanpaCsrf = await fetch(`${baseUrl}/masuk/user`, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ no_hp: '081122334455', pin: '246810' })
+      body: new URLSearchParams({ kode_1: '2A3', kode_2: '4GH', kode_3: '1AA' })
     });
     assert.equal(resTanpaCsrf.status, 403);
 
@@ -106,7 +113,7 @@ test('alur masuk HTTP: cookie httpOnly, perlindungan CSRF, rate limit, dan kelua
     assert.ok(setCookie.includes('HttpOnly'));
     assert.ok(csrf.length > 10);
 
-    // 3. Coba salah PIN 3x hingga kena rate limit 429
+    // 3. Coba salah kode 3x hingga kena rate limit 429
     for (let i = 0; i < 3; i += 1) {
       const resGagal = await fetch(`${baseUrl}/masuk/user`, {
         method: 'POST',
@@ -114,7 +121,7 @@ test('alur masuk HTTP: cookie httpOnly, perlindungan CSRF, rate limit, dan kelua
           cookie,
           'content-type': 'application/x-www-form-urlencoded'
         },
-        body: new URLSearchParams({ _csrf: csrf, no_hp: '081122334455', pin: '000000' })
+        body: new URLSearchParams({ _csrf: csrf, kode_1: '000', kode_2: '000', kode_3: '000' })
       });
       assert.equal(resGagal.status, 401);
     }
@@ -125,11 +132,11 @@ test('alur masuk HTTP: cookie httpOnly, perlindungan CSRF, rate limit, dan kelua
         cookie,
         'content-type': 'application/x-www-form-urlencoded'
       },
-      body: new URLSearchParams({ _csrf: csrf, no_hp: '081122334455', pin: '246810' })
+      body: new URLSearchParams({ _csrf: csrf, kode_1: '2A3', kode_2: '4GH', kode_3: '1AA' })
     });
     assert.equal(resDiblokir.status, 429);
 
-    // 4. Reset limiter lalu login berhasil
+    // 4. Reset limiter lalu login berhasil dengan 3 kotak
     limiter.reset('login:::ffff:127.0.0.1');
     limiter.reset('login:127.0.0.1');
 
@@ -140,7 +147,7 @@ test('alur masuk HTTP: cookie httpOnly, perlindungan CSRF, rate limit, dan kelua
         cookie,
         'content-type': 'application/x-www-form-urlencoded'
       },
-      body: new URLSearchParams({ _csrf: csrf, no_hp: '081122334455', pin: '246810' })
+      body: new URLSearchParams({ _csrf: csrf, kode_1: '2A3', kode_2: '4GH', kode_3: '1AA' })
     });
     assert.equal(resBerhasil.status, 302);
     assert.equal(resBerhasil.headers.get('location'), '/dasbor');

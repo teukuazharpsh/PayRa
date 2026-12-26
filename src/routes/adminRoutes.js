@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
 const { requireAdmin } = require('../middleware/authMiddleware');
+const { formatKodeAcak } = require('../services/authService');
 const { resolveDbPath, closeDb } = require('../db/connection');
 const {
   hariIniJakarta,
@@ -63,6 +64,7 @@ function createAdminRoutes({ db }) {
   router.use((req, res, next) => {
     res.locals.formatRupiah = formatRupiah;
     res.locals.formatTanggalId = formatTanggalId;
+    res.locals.formatKodeAcak = formatKodeAcak;
     res.locals.hariIni = hariIniJakarta();
     res.locals.activeNav = 'ringkasan';
     next();

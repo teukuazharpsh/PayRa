@@ -28,10 +28,6 @@
           <label for="no_hp">Nomor HP</label>
           <input id="no_hp" name="no_hp" type="tel" placeholder="08xxxxxxxxxx" value="<%= values.no_hp || '' %>" required>
         </div>
-        <div class="field">
-          <label for="pin">PIN (6 digit)</label>
-          <input id="pin" name="pin" type="password" inputmode="numeric" maxlength="6" pattern="\d{6}" required>
-        </div>
         <div class="field field-action">
           <button type="submit" class="btn-primary">Tambah user</button>
         </div>
@@ -49,6 +45,7 @@
               <tr>
                 <th>Nama</th>
                 <th>Nomor HP</th>
+                <th>ID Acak</th>
                 <th>Status</th>
                 <th>Aksi</th>
               </tr>
@@ -58,6 +55,7 @@
                 <tr>
                   <td><strong><%= u.nama %></strong></td>
                   <td><%= u.no_hp %></td>
+                  <td><code><%= formatKodeAcak(u.kode_acak) %></code></td>
                   <td>
                     <span class="status-text <%= u.aktif ? 'status-lancar' : 'status-terlambat' %>">
                       <%= u.aktif ? 'Aktif' : 'Nonaktif' %>
@@ -84,7 +82,7 @@
             <div class="mobile-tagihan-card">
               <div class="mobile-card-left">
                 <strong><%= u.nama %></strong>
-                <span class="muted"><%= u.no_hp %></span>
+                <span class="muted"><%= u.no_hp %> &bull; <code><%= formatKodeAcak(u.kode_acak) %></code></span>
               </div>
               <div class="mobile-card-right">
                 <span class="status-text <%= u.aktif ? 'status-lancar' : 'status-terlambat' %>">

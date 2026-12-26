@@ -1,6 +1,45 @@
+const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 
 const BCRYPT_ROUNDS = 10;
+const KODE_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function buatKodeAcak() {
+  let hasil = '';
+  for (let i = 0; i < 9; i += 1) {
+    hasil += KODE_CHARS[crypto.randomInt(0, KODE_CHARS.length)];
+  }
+  return hasil;
+}
+
+function normalisasiKodeAcak(input) {
+  if (typeof input !== 'string') {
+    throw new Error('Kode akses wajib diisi');
+  }
+  const bersih = input.toUpperCase().replace(/[\s\-]+/g, '');
+  if (!/^[A-Z0-9]{9}$/.test(bersih)) {
+    throw new Error('Kode akses harus 9 huruf/angka (3 kotak masing-masing 3 karakter)');
+  }
+  return bersih;
+}
+
+function formatKodeAcak(kode) {
+  if (typeof kode !== 'string' || kode.length !== 9) {
+    return kode || '-';
+  }
+  return `${kode.slice(0, 3)} ${kode.slice(3, 6)} ${kode.slice(6, 9)}`;
+}
+
+function generateKodeAcakUnik(db) {
+  const cek = db.prepare('SELECT 1 FROM users WHERE kode_acak = ?');
+  for (let i = 0; i < 20; i += 1) {
+    const kandidat = buatKodeAcak();
+    if (!cek.get(kandidat)) {
+      return kandidat;
+    }
+  }
+  throw new Error('Gagal membuat kode acak unik');
+}
 
 function normalisasiNoHp(noHp) {
   if (typeof noHp !== 'string') {
@@ -99,6 +138,33 @@ async function loginUser(db, { noHp, pin }) {
   };
 }
 
+async function loginUserByKode(db, kodeInput) {
+  let kodeBersih;
+  try {
+    kodeBersih = normalisasiKodeAcak(kodeInput);
+  } catch {
+    return null;
+  }
+
+  const user = db
+    .prepare(
+      "SELECT id, nama, no_hp, role, aktif, kode_acak FROM users WHERE kode_acak = ? AND role = 'user'"
+    )
+    .get(kodeBersih);
+
+  if (!user || user.aktif !== 1) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    nama: user.nama,
+    no_hp: user.no_hp,
+    kode_acak: user.kode_acak,
+    role: user.role
+  };
+}
+
 async function loginAdmin(db, { username, password }) {
   const usernameBersih = typeof username === 'string' ? username.trim() : '';
   if (!usernameBersih || typeof password !== 'string' || !password) {
@@ -127,11 +193,16 @@ async function loginAdmin(db, { username, password }) {
 }
 
 module.exports = {
+  buatKodeAcak,
+  normalisasiKodeAcak,
+  formatKodeAcak,
+  generateKodeAcakUnik,
   normalisasiNoHp,
   validasiPin,
   hashRahasia,
   verifikasiRahasia,
   buatAdminPertama,
   loginUser,
+  loginUserByKode,
   loginAdmin
 };

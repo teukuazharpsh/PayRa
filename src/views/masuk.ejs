@@ -37,33 +37,48 @@
       >
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <div class="field">
-          <label for="no_hp">Nomor HP</label>
-          <input
-            id="no_hp"
-            name="no_hp"
-            type="tel"
-            inputmode="tel"
-            autocomplete="tel"
-            placeholder="08xxxxxxxxxx"
-            value="<%= values.no_hp || '' %>"
-            required
-          >
+          <label for="kode_1">ID Acak User (3 kotak)</label>
+          <div class="kode-grid">
+            <input
+              id="kode_1"
+              name="kode_1"
+              type="text"
+              maxlength="3"
+              autocomplete="off"
+              autocapitalize="characters"
+              placeholder="2A3"
+              class="kode-box"
+              value="<%= values.kode_1 || '' %>"
+              required
+            >
+            <input
+              id="kode_2"
+              name="kode_2"
+              type="text"
+              maxlength="3"
+              autocomplete="off"
+              autocapitalize="characters"
+              placeholder="4GH"
+              class="kode-box"
+              value="<%= values.kode_2 || '' %>"
+              required
+            >
+            <input
+              id="kode_3"
+              name="kode_3"
+              type="text"
+              maxlength="3"
+              autocomplete="off"
+              autocapitalize="characters"
+              placeholder="1AA"
+              class="kode-box"
+              value="<%= values.kode_3 || '' %>"
+              required
+            >
+          </div>
+          <small class="stat-sub">Masukkan kode 9 karakter dari admin untuk melihat tagihan Anda.</small>
         </div>
-        <div class="field">
-          <label for="pin">PIN (6 digit)</label>
-          <input
-            id="pin"
-            name="pin"
-            type="password"
-            inputmode="numeric"
-            maxlength="6"
-            pattern="\d{6}"
-            autocomplete="current-password"
-            placeholder="••••••"
-            required
-          >
-        </div>
-        <button type="submit" class="btn-primary btn-full">Masuk sebagai User</button>
+        <button type="submit" class="btn-primary btn-full">Cek Utang / Masuk</button>
       </form>
 
       <form

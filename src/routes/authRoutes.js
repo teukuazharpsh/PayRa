@@ -1,5 +1,5 @@
 const express = require('express');
-const { loginUser, loginAdmin } = require('../services/authService');
+const { loginUserByKode, loginAdmin } = require('../services/authService');
 const {
   rotasiSesi,
   hapusSesi,
@@ -27,20 +27,27 @@ function createAuthRoutes({ db, rateLimiter }) {
         return res.status(429).render('masuk', {
           tab: 'user',
           error: `Terlalu banyak percobaan masuk. Coba lagi dalam ${Math.ceil(batas.sisaDetik / 60)} menit.`,
-          values: { no_hp: req.body.no_hp || '' }
+          values: {
+            kode_1: req.body.kode_1 || '',
+            kode_2: req.body.kode_2 || '',
+            kode_3: req.body.kode_3 || ''
+          }
         });
       }
 
-      const noHp = req.body.no_hp || '';
-      const pin = req.body.pin || '';
-      const user = await loginUser(db, { noHp, pin });
+      const kode1 = String(req.body.kode_1 || '').trim();
+      const kode2 = String(req.body.kode_2 || '').trim();
+      const kode3 = String(req.body.kode_3 || '').trim();
+      const kodeGabungan = req.body.kode_acak || `${kode1}${kode2}${kode3}`;
+
+      const user = await loginUserByKode(db, kodeGabungan);
 
       if (!user) {
         rateLimiter.catatGagal(limitKey);
         return res.status(401).render('masuk', {
           tab: 'user',
-          error: 'Nomor HP atau PIN salah.',
-          values: { no_hp: noHp }
+          error: 'ID acak tidak ditemukan atau akun sedang nonaktif.',
+          values: { kode_1: kode1, kode_2: kode2, kode_3: kode3 }
         });
       }
 

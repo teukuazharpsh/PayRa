@@ -1,6 +1,7 @@
 const express = require('express');
 const { requireUser } = require('../middleware/authMiddleware');
 const { formatRupiah, formatTanggalId } = require('./adminRoutes');
+const { sapaanWaktuJakarta } = require('../services/cicilanService');
 const {
   ambilDaftarBarangUser,
   ambilDetailBarangUser
@@ -12,6 +13,7 @@ function createUserRoutes({ db }) {
   router.use((req, res, next) => {
     res.locals.formatRupiah = formatRupiah;
     res.locals.formatTanggalId = formatTanggalId;
+    res.locals.sapaanWaktu = sapaanWaktuJakarta();
     next();
   });
 

@@ -7,6 +7,20 @@ function hariIniJakarta(date = new Date()) {
   }).format(date);
 }
 
+function sapaanWaktuJakarta(date = new Date()) {
+  const jamStr = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    hour12: false
+  }).format(date);
+  const jam = Number(jamStr) % 24;
+
+  if (jam >= 4 && jam < 11) return 'Selamat pagi';
+  if (jam >= 11 && jam < 15) return 'Selamat siang';
+  if (jam >= 15 && jam < 18) return 'Selamat sore';
+  return 'Selamat malam';
+}
+
 function jumlahHariDalamBulan(tahun, bulan) {
   return new Date(Date.UTC(tahun, bulan, 0)).getUTCDate();
 }
@@ -172,6 +186,7 @@ function batalkanPembayaran(db, paymentId, waktuBatal = new Date().toISOString()
 
 module.exports = {
   hariIniJakarta,
+  sapaanWaktuJakarta,
   hitungTanggalJatuhTempo,
   hitungCicilanPerBulan,
   hitungRingkasanItem,

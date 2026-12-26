@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { createDatabase } = require('../src/db/connection');
 const { runMigrations } = require('../src/db/migrate');
 const {
+  sapaanWaktuJakarta,
   hitungCicilanPerBulan,
   hitungTanggalJatuhTempo,
   hitungRingkasanItem,
@@ -45,6 +46,13 @@ function buatItem(db, userId, overrides = {}) {
     );
   return db.prepare('SELECT * FROM items WHERE id = ?').get(res.lastInsertRowid);
 }
+
+test('sapaanWaktuJakarta mengembalikan sapaan sesuai jam Asia/Jakarta', () => {
+  assert.equal(sapaanWaktuJakarta(new Date('2026-12-26T00:00:00Z')), 'Selamat pagi');   // 07:00 WIB
+  assert.equal(sapaanWaktuJakarta(new Date('2026-12-26T05:00:00Z')), 'Selamat siang');  // 12:00 WIB
+  assert.equal(sapaanWaktuJakarta(new Date('2026-12-26T09:00:00Z')), 'Selamat sore');   // 16:00 WIB
+  assert.equal(sapaanWaktuJakarta(new Date('2026-12-26T15:00:00Z')), 'Selamat malam');  // 22:00 WIB
+});
 
 test('hitungCicilanPerBulan: sisa pembulatan masuk ke cicilan terakhir', () => {
   const hasil = hitungCicilanPerBulan(1000000, 3);

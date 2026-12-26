@@ -618,8 +618,98 @@ th {
   white-space: nowrap;
 }
 
+/* Form Tambah Barang + Kalkulator */
+.barang-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 340px);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.calc-screen {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  text-align: right;
+  margin-bottom: 0.85rem;
+}
+
+.calc-expr {
+  font-size: 0.8rem;
+  color: var(--muted);
+  min-height: 1.2em;
+}
+
+.calc-display {
+  font-size: 1.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.calc-btn {
+  min-height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calc-btn:hover {
+  background: var(--bg);
+}
+
+.calc-btn-muted {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.calc-btn-op {
+  background: rgba(36, 71, 181, 0.08);
+  border-color: rgba(36, 71, 181, 0.25);
+  color: var(--accent);
+}
+
+.calc-btn-eq {
+  grid-row: span 2;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.calc-btn-eq:hover {
+  background: var(--accent-hover);
+}
+
+.calc-btn-zero {
+  grid-column: span 2;
+}
+
+.calc-apply {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
 /* Mobile (< 768px) */
 @media (max-width: 767px) {
+  .barang-form-layout {
+    grid-template-columns: 1fr;
+  }
+
   .admin-layout {
     grid-template-columns: 1fr;
   }

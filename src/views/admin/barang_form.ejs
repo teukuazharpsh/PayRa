@@ -12,76 +12,118 @@
       <h1><%= mode === 'tambah' ? 'Tambah barang' : 'Ubah barang' %></h1>
     </div>
 
-    <section class="panel narrow-panel">
-      <% if (error) { %>
-        <div class="alert alert-error" role="alert"><%= error %></div>
-      <% } %>
+    <div class="barang-form-layout">
+      <section class="panel">
+        <% if (error) { %>
+          <div class="alert alert-error" role="alert"><%= error %></div>
+        <% } %>
 
-      <form
-        action="<%= mode === 'tambah' ? '/admin/barang' : '/admin/barang/' + item.id + '/ubah' %>"
-        method="POST"
-      >
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <form
+          action="<%= mode === 'tambah' ? '/admin/barang' : '/admin/barang/' + item.id + '/ubah' %>"
+          method="POST"
+        >
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-        <div class="field">
-          <label for="user_id">User pemilik</label>
-          <select id="user_id" name="user_id" required>
-            <option value="">-- Pilih User --</option>
-            <% users.forEach((u) => { %>
-              <option
-                value="<%= u.id %>"
-                <%= String(values.user_id || '') === String(u.id) ? 'selected' : '' %>
-              >
-                <%= u.nama %> (<%= u.no_hp %>)<%= u.aktif ? '' : ' [Nonaktif]' %>
-              </option>
-            <% }) %>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="nama">Nama barang</label>
-          <input id="nama" name="nama" type="text" value="<%= values.nama || '' %>" required>
-        </div>
-
-        <div class="form-grid-2">
           <div class="field">
-            <label for="harga_modal">Harga modal (Rp)</label>
-            <input id="harga_modal" name="harga_modal" type="number" min="0" step="1" value="<%= values.harga_modal ?? '' %>" required>
+            <label for="user_id">User pemilik</label>
+            <select id="user_id" name="user_id" required>
+              <option value="">-- Pilih User --</option>
+              <% users.forEach((u) => { %>
+                <option
+                  value="<%= u.id %>"
+                  <%= String(values.user_id || '') === String(u.id) ? 'selected' : '' %>
+                >
+                  <%= u.nama %> (<%= u.no_hp %>)<%= u.aktif ? '' : ' [Nonaktif]' %>
+                </option>
+              <% }) %>
+            </select>
           </div>
+
           <div class="field">
-            <label for="total_tagihan">Total tagihan tetap (Rp)</label>
-            <input id="total_tagihan" name="total_tagihan" type="number" min="1" step="1" value="<%= values.total_tagihan ?? '' %>" required>
+            <label for="nama">Nama barang</label>
+            <input id="nama" name="nama" type="text" value="<%= values.nama || '' %>" required>
           </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="harga_modal">Harga modal (Rp)</label>
+              <input id="harga_modal" name="harga_modal" type="number" min="0" step="1" value="<%= values.harga_modal ?? '' %>" required>
+            </div>
+            <div class="field">
+              <label for="total_tagihan">Total tagihan tetap (Rp)</label>
+              <input id="total_tagihan" name="total_tagihan" type="number" min="1" step="1" value="<%= values.total_tagihan ?? '' %>" required>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="tenor">Tenor (bulan)</label>
+              <input id="tenor" name="tenor" type="number" min="1" step="1" value="<%= values.tenor ?? '' %>" required>
+            </div>
+            <div class="field">
+              <label for="tanggal_mulai">Tanggal mulai</label>
+              <input id="tanggal_mulai" name="tanggal_mulai" type="date" value="<%= values.tanggal_mulai || '' %>" required>
+            </div>
+            <div class="field">
+              <label for="tanggal_jatuh_tempo">Tanggal jatuh tempo (1-31)</label>
+              <input id="tanggal_jatuh_tempo" name="tanggal_jatuh_tempo" type="number" min="1" max="31" step="1" value="<%= values.tanggal_jatuh_tempo ?? '' %>" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="catatan">Catatan (opsional)</label>
+            <textarea id="catatan" name="catatan" rows="2"><%= values.catatan || '' %></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">
+              <%= mode === 'tambah' ? 'Simpan barang' : 'Simpan perubahan' %>
+            </button>
+            <a href="<%= mode === 'tambah' ? '/admin/barang' : '/admin/barang/' + item.id %>" class="btn-outline">Batal</a>
+          </div>
+        </form>
+      </section>
+
+      <aside class="panel calc-panel" aria-label="Kalkulator">
+        <h2>Kalkulator</h2>
+        <div class="calc-screen">
+          <div id="calc-expr" class="calc-expr">&nbsp;</div>
+          <div id="calc-display" class="calc-display">0</div>
         </div>
 
-        <div class="form-grid-3">
-          <div class="field">
-            <label for="tenor">Tenor (bulan)</label>
-            <input id="tenor" name="tenor" type="number" min="1" step="1" value="<%= values.tenor ?? '' %>" required>
-          </div>
-          <div class="field">
-            <label for="tanggal_mulai">Tanggal mulai</label>
-            <input id="tanggal_mulai" name="tanggal_mulai" type="date" value="<%= values.tanggal_mulai || '' %>" required>
-          </div>
-          <div class="field">
-            <label for="tanggal_jatuh_tempo">Tanggal jatuh tempo (1-31)</label>
-            <input id="tanggal_jatuh_tempo" name="tanggal_jatuh_tempo" type="number" min="1" max="31" step="1" value="<%= values.tanggal_jatuh_tempo ?? '' %>" required>
-          </div>
+        <div id="calc-grid" class="calc-grid">
+          <button type="button" class="calc-btn calc-btn-muted" data-action="clear">C</button>
+          <button type="button" class="calc-btn calc-btn-muted" data-action="back">&larr;</button>
+          <button type="button" class="calc-btn calc-btn-op" data-action="op" data-value="/">&divide;</button>
+          <button type="button" class="calc-btn calc-btn-op" data-action="op" data-value="*">&times;</button>
+
+          <button type="button" class="calc-btn" data-action="digit" data-value="7">7</button>
+          <button type="button" class="calc-btn" data-action="digit" data-value="8">8</button>
+          <button type="button" class="calc-btn" data-action="digit" data-value="9">9</button>
+          <button type="button" class="calc-btn calc-btn-op" data-action="op" data-value="-">-</button>
+
+          <button type="button" class="calc-btn" data-action="digit" data-value="4">4</button>
+          <button type="button" class="calc-btn" data-action="digit" data-value="5">5</button>
+          <button type="button" class="calc-btn" data-action="digit" data-value="6">6</button>
+          <button type="button" class="calc-btn calc-btn-op" data-action="op" data-value="+">+</button>
+
+          <button type="button" class="calc-btn" data-action="digit" data-value="1">1</button>
+          <button type="button" class="calc-btn" data-action="digit" data-value="2">2</button>
+          <button type="button" class="calc-btn" data-action="digit" data-value="3">3</button>
+          <button type="button" class="calc-btn calc-btn-eq" data-action="equals">=</button>
+
+          <button type="button" class="calc-btn calc-btn-zero" data-action="digit" data-value="0">0</button>
+          <button type="button" class="calc-btn" data-action="digit" data-value=".">.</button>
         </div>
 
-        <div class="field">
-          <label for="catatan">Catatan (opsional)</label>
-          <textarea id="catatan" name="catatan" rows="2"><%= values.catatan || '' %></textarea>
+        <div class="calc-apply">
+          <button type="button" id="calc-to-modal" class="btn-outline btn-sm">Salin ke Modal</button>
+          <button type="button" id="calc-to-tagihan" class="btn-outline btn-sm">Salin ke Tagihan</button>
         </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn-primary">
-            <%= mode === 'tambah' ? 'Simpan barang' : 'Simpan perubahan' %>
-          </button>
-          <a href="<%= mode === 'tambah' ? '/admin/barang' : '/admin/barang/' + item.id %>" class="btn-outline">Batal</a>
-        </div>
-      </form>
-    </section>
+      </aside>
+    </div>
   </main>
+
+  <script src="/kalkulator.js"></script>
 </body>
 </html>

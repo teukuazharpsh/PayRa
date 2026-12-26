@@ -22,6 +22,10 @@
         <div class="alert alert-error" role="alert"><%= error %></div>
       <% } %>
 
+      <% if (backupPesan) { %>
+        <div class="alert alert-success" role="status"><%= backupPesan %></div>
+      <% } %>
+
       <% if (cekHasil) { %>
         <div class="alert alert-success" role="status">
           <% if (cekHasil.jumlahPembaruan > 0) { %>
@@ -69,6 +73,100 @@
       <% } else { %>
         <div class="alert alert-error" role="alert"><%= gitStatus.pesan %></div>
       <% } %>
+    </section>
+
+    <section class="panel">
+      <h2>Cadangan &amp; Pemulihan Database</h2>
+      <p class="subtitle">
+        Unduh salinan database SQLite, unggah cadangan ke Google Drive, atau pulihkan dari berkas <code>.db</code>.
+      </p>
+
+      <div class="form-actions" style="margin-bottom: 1.25rem;">
+        <a href="/admin/konfigurasi/backup/unduh" class="btn-outline">Unduh Cadangan (.db)</a>
+
+        <% if (gdriveAktif) { %>
+          <form action="/admin/konfigurasi/backup/gdrive" method="POST" class="inline-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn-primary">Backup ke Google Drive</button>
+          </form>
+        <% } %>
+      </div>
+
+      <% if (!gdriveAktif) { %>
+        <p class="muted" style="margin-bottom: 1.25rem;">
+          Google Drive API belum aktif. Isi <code>GDRIVE_CLIENT_ID</code>, <code>GDRIVE_CLIENT_SECRET</code>, dan <code>GDRIVE_REFRESH_TOKEN</code> di berkas <code>.env</code> lalu restart server.
+        </p>
+      <% } else { %>
+        <div style="margin-bottom: 1.5rem;">
+          <h3 style="margin-bottom: 0.65rem;">Riwayat Backup di Google Drive</h3>
+          <% if (gdriveError) { %>
+            <div class="alert alert-error" role="alert"><%= gdriveError %></div>
+          <% } else if (gdriveFiles.length === 0) { %>
+            <p class="empty-state">Belum ada berkas backup Payra di Google Drive.</p>
+          <% } else { %>
+            <div class="table-wrap desktop-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Berkas</th>
+                    <th>Dibuat</th>
+                    <th>Ukuran</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% gdriveFiles.forEach((f) => { %>
+                    <tr>
+                      <td><strong><%= f.name %></strong></td>
+                      <td><%= f.createdTime ? f.createdTime.slice(0, 19).replace('T', ' ') : '-' %></td>
+                      <td><%= f.size ? Math.ceil(Number(f.size) / 1024) + ' KB' : '-' %></td>
+                      <td>
+                        <form action="/admin/konfigurasi/restore/gdrive" method="POST" class="inline-form">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                          <input type="hidden" name="file_id" value="<%= f.id %>">
+                          <button type="submit" class="btn-link">Pulihkan</button>
+                        </form>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mobile-card-list">
+              <% gdriveFiles.forEach((f) => { %>
+                <div class="mobile-tagihan-card">
+                  <div class="mobile-card-left">
+                    <strong><%= f.name %></strong>
+                    <span class="muted"><%= f.createdTime ? f.createdTime.slice(0, 10) : '-' %></span>
+                  </div>
+                  <div class="mobile-card-right">
+                    <form action="/admin/konfigurasi/restore/gdrive" method="POST" class="inline-form">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="file_id" value="<%= f.id %>">
+                      <button type="submit" class="btn-link">Pulihkan</button>
+                    </form>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 1.15rem;">
+        <h3 style="margin-bottom: 0.65rem;">Pulihkan dari Upload Berkas (.db)</h3>
+        <form action="/admin/konfigurasi/restore/upload" method="POST" enctype="multipart/form-data" class="form-grid">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field">
+            <label for="backup_db">Pilih berkas SQLite (.db)</label>
+            <input id="backup_db" name="backup_db" type="file" accept=".db" required>
+          </div>
+          <div class="field field-action">
+            <button type="submit" class="btn-primary">Upload &amp; Pulihkan</button>
+          </div>
+        </form>
+      </div>
     </section>
 
     <section class="panel">

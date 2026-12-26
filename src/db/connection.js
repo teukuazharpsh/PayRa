@@ -37,6 +37,7 @@ function closeDb() {
 }
 
 module.exports = {
+  resolveDbPath,
   createDatabase,
   getDb,
   closeDb

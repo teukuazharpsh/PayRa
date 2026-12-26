@@ -1,6 +1,8 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const express = require('express');
 const { requireAdmin } = require('../middleware/authMiddleware');
-const { closeDb } = require('../db/connection');
+const { resolveDbPath, closeDb } = require('../db/connection');
 const {
   hariIniJakarta,
   catatPembayaran,
@@ -12,6 +14,18 @@ const {
   jalankanUpdateOta,
   jadwalkanRestart
 } = require('../services/otaService');
+const {
+  timestampLabel,
+  buatSnapshotDb,
+  pulihkanDariFile
+} = require('../services/backupService');
+const {
+  getGdriveConfig,
+  isGdriveConfigured,
+  uploadBackupToGdrive,
+  listBackupsFromGdrive,
+  downloadBackupFromGdrive
+} = require('../services/gdriveService');
 const {
   parseId,
   parseBilanganBulat,
@@ -359,36 +373,46 @@ function createAdminRoutes({ db }) {
     }
   });
 
-  // --- Konfigurasi & Update OTA ---
-  router.get('/konfigurasi', async (req, res) => {
-    res.locals.activeNav = 'konfigurasi';
+  // --- Konfigurasi, Update OTA, & Backup/Restore ---
+  async function renderKonfigurasi(res, extra = {}, statusCode = 200) {
     const gitStatus = await cekStatusGit();
-    res.render('admin/konfigurasi', {
+    const gdriveAktif = isGdriveConfigured();
+    let gdriveFiles = [];
+    let gdriveError = null;
+
+    if (gdriveAktif && !extra.skipGdriveList) {
+      try {
+        gdriveFiles = await listBackupsFromGdrive();
+      } catch (err) {
+        gdriveError = err.message;
+      }
+    }
+
+    return res.status(statusCode).render('admin/konfigurasi', {
       gitStatus,
+      gdriveAktif,
+      gdriveFiles,
+      gdriveError,
       cekHasil: null,
       updateHasil: null,
-      error: null
+      backupPesan: null,
+      error: null,
+      ...extra
     });
+  }
+
+  router.get('/konfigurasi', async (req, res) => {
+    res.locals.activeNav = 'konfigurasi';
+    return renderKonfigurasi(res);
   });
 
   router.post('/konfigurasi/cek', async (req, res) => {
     res.locals.activeNav = 'konfigurasi';
     try {
       const cekHasil = await cekPembaruan();
-      return res.render('admin/konfigurasi', {
-        gitStatus: cekHasil,
-        cekHasil,
-        updateHasil: null,
-        error: null
-      });
+      return renderKonfigurasi(res, { gitStatus: cekHasil, cekHasil });
     } catch (err) {
-      const gitStatus = await cekStatusGit();
-      return res.status(400).render('admin/konfigurasi', {
-        gitStatus,
-        cekHasil: null,
-        updateHasil: null,
-        error: err.message
-      });
+      return renderKonfigurasi(res, { error: err.message }, 400);
     }
   });
 
@@ -396,26 +420,105 @@ function createAdminRoutes({ db }) {
     res.locals.activeNav = 'konfigurasi';
     try {
       const updateHasil = await jalankanUpdateOta();
-      const gitStatus = await cekStatusGit();
-
       if (updateHasil.diperbarui) {
         jadwalkanRestart({ closeDb });
       }
-
-      return res.render('admin/konfigurasi', {
-        gitStatus,
-        cekHasil: null,
+      return renderKonfigurasi(res, {
         updateHasil,
-        error: null
+        skipGdriveList: updateHasil.diperbarui
       });
     } catch (err) {
-      const gitStatus = await cekStatusGit();
-      return res.status(400).render('admin/konfigurasi', {
-        gitStatus,
-        cekHasil: null,
-        updateHasil: null,
-        error: err.message
+      return renderKonfigurasi(res, { error: err.message }, 400);
+    }
+  });
+
+  router.get('/konfigurasi/backup/unduh', (req, res, next) => {
+    const dbPath = resolveDbPath();
+    const cadanganDir = path.join(path.dirname(dbPath), 'cadangan');
+    const namaFile = `payra-${timestampLabel()}.db`;
+    const snapshotPath = path.join(cadanganDir, namaFile);
+
+    try {
+      buatSnapshotDb(db, snapshotPath);
+      return res.download(snapshotPath, namaFile, (err) => {
+        fs.rmSync(snapshotPath, { force: true });
+        if (err && !res.headersSent) {
+          next(err);
+        }
       });
+    } catch (err) {
+      fs.rmSync(snapshotPath, { force: true });
+      return next(err);
+    }
+  });
+
+  router.post('/konfigurasi/backup/gdrive', async (req, res) => {
+    res.locals.activeNav = 'konfigurasi';
+    const dbPath = resolveDbPath();
+    const cadanganDir = path.join(path.dirname(dbPath), 'cadangan');
+    const namaFile = `payra-${timestampLabel()}.db`;
+    const snapshotPath = path.join(cadanganDir, namaFile);
+
+    try {
+      buatSnapshotDb(db, snapshotPath);
+      const uploaded = await uploadBackupToGdrive(snapshotPath, namaFile, getGdriveConfig());
+      fs.rmSync(snapshotPath, { force: true });
+      return renderKonfigurasi(res, {
+        backupPesan: `Backup berhasil diunggah ke Google Drive (${uploaded.name}).`
+      });
+    } catch (err) {
+      fs.rmSync(snapshotPath, { force: true });
+      return renderKonfigurasi(res, { error: err.message }, 400);
+    }
+  });
+
+  router.post('/konfigurasi/restore/gdrive', async (req, res) => {
+    res.locals.activeNav = 'konfigurasi';
+    const dbPath = resolveDbPath();
+    const cadanganDir = path.join(path.dirname(dbPath), 'cadangan');
+    const tempPath = path.join(cadanganDir, `restore-gdrive-${timestampLabel()}.db`);
+
+    try {
+      fs.mkdirSync(cadanganDir, { recursive: true });
+      await downloadBackupFromGdrive(req.body.file_id, tempPath, getGdriveConfig());
+      pulihkanDariFile(tempPath, { dbPath, cadanganDir, closeDb });
+      fs.rmSync(tempPath, { force: true });
+      jadwalkanRestart({ closeDb });
+
+      return renderKonfigurasi(res, {
+        skipGdriveList: true,
+        backupPesan: 'Database berhasil dipulihkan dari Google Drive. Server sedang restart otomatis...'
+      });
+    } catch (err) {
+      fs.rmSync(tempPath, { force: true });
+      return renderKonfigurasi(res, { error: err.message }, 400);
+    }
+  });
+
+  router.post('/konfigurasi/restore/upload', async (req, res) => {
+    res.locals.activeNav = 'konfigurasi';
+    if (!req.file || !req.file.buffer || req.file.buffer.length === 0) {
+      return renderKonfigurasi(res, { error: 'Pilih berkas database (.db) terlebih dahulu.' }, 400);
+    }
+
+    const dbPath = resolveDbPath();
+    const cadanganDir = path.join(path.dirname(dbPath), 'cadangan');
+    const tempPath = path.join(cadanganDir, `restore-upload-${timestampLabel()}.db`);
+
+    try {
+      fs.mkdirSync(cadanganDir, { recursive: true });
+      fs.writeFileSync(tempPath, req.file.buffer);
+      pulihkanDariFile(tempPath, { dbPath, cadanganDir, closeDb });
+      fs.rmSync(tempPath, { force: true });
+      jadwalkanRestart({ closeDb });
+
+      return renderKonfigurasi(res, {
+        skipGdriveList: true,
+        backupPesan: 'Database berhasil dipulihkan dari berkas upload. Server sedang restart otomatis...'
+      });
+    } catch (err) {
+      fs.rmSync(tempPath, { force: true });
+      return renderKonfigurasi(res, { error: err.message }, 400);
     }
   });
 

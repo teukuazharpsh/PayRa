@@ -9,6 +9,7 @@ const {
   csrfProtection,
   requireAuth
 } = require('./middleware/authMiddleware');
+const { parseMultipartSingleFile } = require('./middleware/uploadMiddleware');
 const { createAuthRoutes } = require('./routes/authRoutes');
 const { createAdminRoutes } = require('./routes/adminRoutes');
 const { createUserRoutes } = require('./routes/userRoutes');
@@ -57,6 +58,7 @@ function createApp({ db, rateLimiter } = {}) {
   });
 
   app.use(attachSession(activeDb));
+  app.post('/admin/konfigurasi/restore/upload', parseMultipartSingleFile('backup_db'));
   app.use(csrfProtection);
   app.use(createAuthRoutes({ db: activeDb, rateLimiter: activeLimiter }));
   app.use('/admin', createAdminRoutes({ db: activeDb }));

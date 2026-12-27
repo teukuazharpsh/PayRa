@@ -49,7 +49,36 @@ function ambilDetailBarangUser(db, rawItemId, userId, hariIni = hariIniJakarta()
   };
 }
 
+function hitungRingkasanUser(items = []) {
+  let totalSisaHutang = 0;
+  let totalCicilanBulanan = 0;
+  let jumlahBarangAktif = 0;
+
+  for (const item of items) {
+    const ringkasan = item.ringkasan || {};
+    const sisa = Number(ringkasan.sisaTagihan) || 0;
+    totalSisaHutang += sisa;
+
+    if (sisa > 0) {
+      jumlahBarangAktif += 1;
+      const cicilanBulanIni =
+        ringkasan.cicilanKe === item.tenor
+          ? ringkasan.cicilanTerakhir
+          : ringkasan.cicilanPerBulan;
+      totalCicilanBulanan += Math.min(sisa, Number(cicilanBulanIni) || 0);
+    }
+  }
+
+  return {
+    totalSisaHutang,
+    totalCicilanBulanan,
+    jumlahBarangAktif,
+    jumlahBarang: items.length
+  };
+}
+
 module.exports = {
   ambilDaftarBarangUser,
-  ambilDetailBarangUser
+  ambilDetailBarangUser,
+  hitungRingkasanUser
 };

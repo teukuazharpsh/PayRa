@@ -4,6 +4,7 @@ const { createDatabase } = require('../src/db/connection');
 const { runMigrations } = require('../src/db/migrate');
 const { tambahUser, tambahBarang } = require('../src/services/adminService');
 const { catatPembayaran } = require('../src/services/cicilanService');
+const { ambilDaftarBarangUser, hitungRingkasanUser } = require('../src/services/userService');
 const { createApp } = require('../src/app');
 
 async function loginSebagaiUser(baseUrl, kodeAcak) {
@@ -52,12 +53,28 @@ test('halaman user menampilkan progres cicilan dan mencegah akses data user lain
     tanggal_jatuh_tempo: '10'
   });
 
+  const itemA2 = tambahBarang(db, {
+    user_id: userA.id,
+    nama: 'Kulkas A',
+    harga_modal: '800000',
+    total_tagihan: '1000000',
+    tenor: '5',
+    tanggal_mulai: '2026-01-10',
+    tanggal_jatuh_tempo: '10'
+  });
+
   catatPembayaran(db, {
     itemId: itemA.id,
     jumlah: 600000,
     tanggal: '2026-02-10',
     catatan: 'Transfer BCA'
   });
+
+  const ringkasanUserA = hitungRingkasanUser(ambilDaftarBarangUser(db, userA.id));
+  assert.equal(ringkasanUserA.totalSisaHutang, 2200000);
+  assert.equal(ringkasanUserA.totalCicilanBulanan, 800000);
+  assert.equal(ringkasanUserA.jumlahBarangAktif, 2);
+  assert.equal(ringkasanUserA.jumlahBarang, 2);
 
   const itemB = tambahBarang(db, {
     user_id: userB.id,
@@ -83,6 +100,10 @@ test('halaman user menampilkan progres cicilan dan mencegah akses data user lain
     });
     assert.equal(resDasbor.status, 200);
     const htmlDasbor = await resDasbor.text();
+    assert.ok(htmlDasbor.includes('Total pembayaran bulanan'));
+    assert.ok(htmlDasbor.includes('Rp800 000'));
+    assert.ok(htmlDasbor.includes('Total sisa hutang'));
+    assert.ok(htmlDasbor.includes('Rp2 200 000'));
     assert.ok(htmlDasbor.includes('Mesin Cuci A'));
     assert.ok(htmlDasbor.includes('Sudah <strong>1</strong> dari <strong>3</strong> cicilan'));
     assert.ok(htmlDasbor.includes('cicilan-box lunas'));

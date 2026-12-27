@@ -4,7 +4,8 @@ const { formatRupiah, formatTanggalId } = require('./adminRoutes');
 const { sapaanWaktuJakarta } = require('../services/cicilanService');
 const {
   ambilDaftarBarangUser,
-  ambilDetailBarangUser
+  ambilDetailBarangUser,
+  hitungRingkasanUser
 } = require('../services/userService');
 
 function createUserRoutes({ db }) {
@@ -19,7 +20,8 @@ function createUserRoutes({ db }) {
 
   router.get('/dasbor', requireUser, (req, res) => {
     const items = ambilDaftarBarangUser(db, req.user.id);
-    res.render('user/dasbor', { items });
+    const ringkasanUser = hitungRingkasanUser(items);
+    res.render('user/dasbor', { items, ringkasanUser });
   });
 
   router.get('/barang/:id', requireUser, (req, res) => {

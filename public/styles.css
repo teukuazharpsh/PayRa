@@ -625,6 +625,17 @@ th {
   margin-bottom: 1.5rem;
 }
 
+.user-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.user-summary-value {
+  font-size: 1.6rem;
+}
+
 .header-left-group {
   display: flex;
   align-items: center;
@@ -954,6 +965,20 @@ th {
   /* User Mobile */
   .user-shell {
     padding: 1.15rem 1rem 2rem;
+  }
+
+  .user-header {
+    flex-wrap: wrap;
+  }
+
+  .user-summary-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .user-summary-value {
+    font-size: 1.4rem;
   }
 
   .user-item-grid {

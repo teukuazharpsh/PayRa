@@ -22,6 +22,26 @@
         <p class="empty-state">Belum ada barang cicilan yang tercatat untuk akun Anda.</p>
       </section>
     <% } else { %>
+      <section class="user-summary-grid" aria-label="Ringkasan cicilan">
+        <div class="stat-card user-summary-card">
+          <span class="stat-label">Total pembayaran bulanan</span>
+          <strong class="stat-value user-summary-value"><%= formatRupiah(ringkasanUser.totalCicilanBulanan) %></strong>
+          <span class="stat-sub">
+            <% if (ringkasanUser.jumlahBarangAktif > 0) { %>
+              Dari <%= ringkasanUser.jumlahBarangAktif %> cicilan aktif
+            <% } else { %>
+              Semua cicilan sudah lunas
+            <% } %>
+          </span>
+        </div>
+
+        <div class="stat-card user-summary-card">
+          <span class="stat-label">Total sisa hutang</span>
+          <strong class="stat-value user-summary-value"><%= formatRupiah(ringkasanUser.totalSisaHutang) %></strong>
+          <span class="stat-sub">Dari <%= ringkasanUser.jumlahBarang %> barang tercatat</span>
+        </div>
+      </section>
+
       <% items.forEach((item) => { %>
         <section class="user-item-grid">
           <div class="panel user-progress-card">

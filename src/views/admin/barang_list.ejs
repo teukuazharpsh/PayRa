@@ -15,7 +15,11 @@
 
     <section class="panel">
       <% if (items.length === 0) { %>
-        <p class="empty-state">Belum ada barang yang dicatat.</p>
+        <div class="empty-state">
+          <p>Belum ada barang yang dicatat.</p>
+          <p class="empty-state-hint">Catat barang yang dibeli dengan modal Anda, lalu pantau cicilannya di sini.</p>
+          <a href="/admin/barang/tambah" class="btn-outline">Tambah barang pertama</a>
+        </div>
       <% } else { %>
         <div class="table-wrap desktop-table">
           <table>
@@ -23,9 +27,9 @@
               <tr>
                 <th>Barang</th>
                 <th>User</th>
-                <th>Modal</th>
-                <th>Total Tagihan</th>
-                <th>Sisa</th>
+                <th class="num">Modal</th>
+                <th class="num">Total Tagihan</th>
+                <th class="num">Sisa</th>
                 <th>Status</th>
                 <th>Aksi</th>
               </tr>
@@ -33,14 +37,21 @@
             <tbody>
               <% items.forEach((item) => { %>
                 <tr>
-                  <td><strong><%= item.nama %></strong></td>
-                  <td><%= item.user_nama %></td>
                   <td>
-                    <%= formatRupiah(item.harga_modal) %>
-                    <br><small class="muted"><%= item.sumber_dana || 'Transfer Mandiri' %></small>
+                    <strong><%= item.nama %></strong>
+                    <span class="prog" aria-hidden="true">
+                      <% for (let i = 1; i <= item.tenor; i += 1) { %>
+                        <span class="prog-seg<%= i <= item.ringkasan.jumlahCicilanLunas ? ' is-done' : (i === item.ringkasan.jumlahCicilanLunas + 1 && item.ringkasan.sisaTagihan > 0 ? ' is-next' : '') %>"></span>
+                      <% } %>
+                    </span>
                   </td>
-                  <td><%= formatRupiah(item.total_tagihan) %></td>
-                  <td><%= formatRupiah(item.ringkasan.sisaTagihan) %></td>
+                  <td><%= item.user_nama %></td>
+                  <td class="num">
+                    <%= formatRupiah(item.harga_modal) %>
+                    <small class="cell-note"><%= item.sumber_dana || 'Transfer Mandiri' %></small>
+                  </td>
+                  <td class="num"><%= formatRupiah(item.total_tagihan) %></td>
+                  <td class="num"><%= formatRupiah(item.ringkasan.sisaTagihan) %></td>
                   <td>
                     <span class="status-text status-<%= item.ringkasan.status %>">
                       <%= item.ringkasan.status === 'lunas' ? 'Lunas' : item.ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
@@ -61,7 +72,12 @@
             <a href="/admin/barang/<%= item.id %>" class="mobile-tagihan-card">
               <div class="mobile-card-left">
                 <strong><%= item.nama %></strong>
-                <span class="muted"><%= item.user_nama %> &bull; <%= item.sumber_dana || 'Transfer Mandiri' %> &bull; <%= item.ringkasan.cicilanKe %>/<%= item.tenor %></span>
+                <span class="muted"><%= item.user_nama %> &bull; <%= item.sumber_dana || 'Transfer Mandiri' %> &bull; <%= item.ringkasan.jumlahCicilanLunas %>/<%= item.tenor %></span>
+                <span class="prog" aria-hidden="true">
+                  <% for (let i = 1; i <= item.tenor; i += 1) { %>
+                    <span class="prog-seg<%= i <= item.ringkasan.jumlahCicilanLunas ? ' is-done' : (i === item.ringkasan.jumlahCicilanLunas + 1 && item.ringkasan.sisaTagihan > 0 ? ' is-next' : '') %>"></span>
+                  <% } %>
+                </span>
               </div>
               <div class="mobile-card-right">
                 <span class="status-text status-<%= item.ringkasan.status %>">

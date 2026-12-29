@@ -18,6 +18,14 @@
           <div class="alert alert-error" role="alert"><%= error %></div>
         <% } %>
 
+        <% if (users.length === 0) { %>
+          <div class="empty-state">
+            <p>Belum ada user yang bisa dipilih.</p>
+            <p class="empty-state-hint">Tambahkan user terlebih dahulu sebelum mencatat barang.</p>
+            <a href="/admin/user" class="btn-outline">Tambah user</a>
+          </div>
+        <% } %>
+
         <form
           action="<%= mode === 'tambah' ? '/admin/barang' : '/admin/barang/' + item.id + '/ubah' %>"
           method="POST"
@@ -85,7 +93,7 @@
             <textarea id="catatan" name="catatan" rows="2"><%= values.catatan || '' %></textarea>
           </div>
 
-          <div class="form-actions">
+          <div class="form-actions form-sticky">
             <button type="submit" class="btn-primary">
               <%= mode === 'tambah' ? 'Simpan barang' : 'Simpan perubahan' %>
             </button>

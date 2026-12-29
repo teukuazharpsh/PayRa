@@ -59,6 +59,19 @@ function formatTanggalId(isoDate, denganTahun = true) {
   return denganTahun ? `${hari} ${namaBulan} ${tahun}` : `${hari} ${namaBulan}`;
 }
 
+const BULAN_PANJANG = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+];
+
+function formatBulanTahun(isoDate) {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+    return isoDate || '-';
+  }
+  const [tahun, bulan] = isoDate.split('-').map(Number);
+  return `${BULAN_PANJANG[bulan - 1] || ''} ${tahun}`.trim();
+}
+
 function createAdminRoutes({ db }) {
   const router = express.Router();
 
@@ -66,6 +79,7 @@ function createAdminRoutes({ db }) {
   router.use((req, res, next) => {
     res.locals.formatRupiah = formatRupiah;
     res.locals.formatTanggalId = formatTanggalId;
+    res.locals.formatBulanTahun = formatBulanTahun;
     res.locals.formatKodeAcak = formatKodeAcak;
     res.locals.hariIni = hariIniJakarta();
     res.locals.activeNav = 'ringkasan';
@@ -539,5 +553,6 @@ function createAdminRoutes({ db }) {
 module.exports = {
   createAdminRoutes,
   formatRupiah,
-  formatTanggalId
+  formatTanggalId,
+  formatBulanTahun
 };

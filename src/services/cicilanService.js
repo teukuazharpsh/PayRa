@@ -54,6 +54,13 @@ function hitungTanggalJatuhTempo(tanggalMulai, tanggalJatuhTempo, cicilanKe) {
   return formatTanggal(tahunTarget, bulanTarget, hariTarget);
 }
 
+function selisihHari(tanggalAkhir, tanggalAwal) {
+  const akhir = Date.parse(`${tanggalAkhir}T00:00:00Z`);
+  const awal = Date.parse(`${tanggalAwal}T00:00:00Z`);
+  if (Number.isNaN(akhir) || Number.isNaN(awal)) return null;
+  return Math.round((akhir - awal) / 86400000);
+}
+
 function hitungCicilanPerBulan(totalTagihan, tenor) {
   if (!Number.isInteger(totalTagihan) || totalTagihan <= 0) {
     throw new Error('total_tagihan harus bilangan bulat positif');
@@ -108,6 +115,10 @@ function hitungRingkasanItem(item, payments = [], hariIni = hariIniJakarta()) {
     status = 'terlambat';
   }
 
+  const hariMenujuTempo = jatuhTempoBerikutnya
+    ? selisihHari(jatuhTempoBerikutnya, hariIni)
+    : null;
+
   return {
     cicilanPerBulan,
     cicilanTerakhir,
@@ -116,6 +127,7 @@ function hitungRingkasanItem(item, payments = [], hariIni = hariIniJakarta()) {
     jumlahCicilanLunas,
     cicilanKe,
     jatuhTempoBerikutnya,
+    hariMenujuTempo,
     status
   };
 }

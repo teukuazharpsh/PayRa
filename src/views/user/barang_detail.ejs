@@ -4,7 +4,7 @@
   <%- include('../partials/head') %>
   <title><%= item.nama %> - Payra</title>
 </head>
-<body>
+<body class="user-layout">
   <div class="user-shell">
     <header class="user-header">
       <div class="header-left-group">
@@ -20,8 +20,39 @@
       </div>
     </header>
 
+    <% const sisaHari = ringkasan.hariMenujuTempo; %>
     <section class="user-item-grid">
       <div class="panel user-progress-card">
+        <div class="user-card-head">
+          <h2>Progres cicilan</h2>
+          <% if (ringkasan.status === 'terlambat') { %>
+            <span class="status-text status-terlambat">Terlambat</span>
+          <% } else if (ringkasan.status === 'lunas') { %>
+            <span class="status-text status-lunas">Lunas</span>
+          <% } else { %>
+            <span class="status-text status-lancar">Lancar</span>
+          <% } %>
+        </div>
+
+        <div class="tempo-line">
+          <span class="stat-label">Tempo berikutnya</span>
+          <% if (ringkasan.jatuhTempoBerikutnya) { %>
+            <strong><%= formatTanggalId(ringkasan.jatuhTempoBerikutnya) %></strong>
+            <% if (sisaHari === null) { %>
+              <span class="tempo-hint">Menunggu tanggal</span>
+            <% } else if (sisaHari < 0) { %>
+              <span class="tempo-hint is-late">Terlambat <%= Math.abs(sisaHari) %> hari</span>
+            <% } else if (sisaHari === 0) { %>
+              <span class="tempo-hint is-late">Jatuh tempo hari ini</span>
+            <% } else { %>
+              <span class="tempo-hint"><%= sisaHari %> hari lagi</span>
+            <% } %>
+          <% } else { %>
+            <strong>&mdash;</strong>
+            <span class="tempo-hint is-clear">Lunas</span>
+          <% } %>
+        </div>
+
         <span class="stat-label">Sisa tagihan</span>
         <strong class="hero-amount"><%= formatRupiah(ringkasan.sisaTagihan) %></strong>
 
@@ -30,9 +61,14 @@
         </p>
 
         <div class="cicilan-grid">
+          <% const cicilanBerikutnya = ringkasan.jumlahCicilanLunas + 1; %>
           <% for (let i = 1; i <= item.tenor; i += 1) { %>
             <% const sudahLunas = i <= ringkasan.jumlahCicilanLunas; %>
-            <div class="cicilan-box <%= sudahLunas ? 'lunas' : '' %>">
+            <% const berikutnya = !sudahLunas && i === cicilanBerikutnya && ringkasan.sisaTagihan > 0; %>
+            <div
+              class="cicilan-box<%= sudahLunas ? ' lunas' : (berikutnya ? ' next' : '') %>"
+              title="Cicilan ke-<%= i %><%= sudahLunas ? ' (Lunas)' : (berikutnya ? ' (Tempo berikutnya)' : ' (Belum dibayar)') %>"
+            >
               <% if (sudahLunas) { %>
                 <span>&#10003; <%= i %></span>
               <% } else { %>
@@ -43,13 +79,7 @@
         </div>
 
         <div class="user-card-footer">
-          <span class="muted">
-            <% if (ringkasan.jatuhTempoBerikutnya) { %>
-              Berikutnya <%= formatTanggalId(ringkasan.jatuhTempoBerikutnya) %>
-            <% } else { %>
-              Semua cicilan lunas
-            <% } %>
-          </span>
+          <span class="muted">Cicilan per bulan</span>
           <strong><%= formatRupiah(ringkasan.cicilanPerBulan) %></strong>
         </div>
       </div>
@@ -57,14 +87,24 @@
       <div class="panel user-history-card user-history-always">
         <h2>Riwayat pembayaran</h2>
         <% if (payments.length === 0) { %>
-          <p class="empty-state">Belum ada pembayaran tercatat.</p>
+          <div class="empty-state">
+            <p>Belum ada pembayaran tercatat.</p>
+            <p class="empty-state-hint">Setiap pembayaran yang dicatat admin akan muncul di sini.</p>
+          </div>
         <% } else { %>
           <ul class="history-list">
+            <% let bulanAktif = ''; %>
             <% payments.forEach((p, idx) => { %>
               <% const nomor = payments.length - idx; %>
+              <% const bulanBaris = (p.tanggal || '').slice(0, 7); %>
+              <% if (bulanBaris !== bulanAktif) { %>
+                <% bulanAktif = bulanBaris; %>
+                <li class="history-month"><%= formatBulanTahun(p.tanggal) %></li>
+              <% } %>
               <li class="history-row">
                 <div>
-                  <span>Ke-<%= nomor %>, <%= formatTanggalId(p.tanggal) %> (<%= p.metode || 'CASH' %>)</span>
+                  <span>Ke-<%= nomor %>, <%= formatTanggalId(p.tanggal) %></span>
+                  <small class="history-note"><%= p.metode || 'CASH' %></small>
                   <% if (p.catatan) { %>
                     <small class="history-note"><%= p.catatan %></small>
                   <% } %>

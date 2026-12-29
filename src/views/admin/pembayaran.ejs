@@ -19,7 +19,11 @@
       <% } %>
 
       <% if (itemsAktif.length === 0) { %>
-        <p class="empty-state">Tidak ada barang dengan sisa tagihan.</p>
+        <div class="empty-state">
+          <p>Tidak ada barang dengan sisa tagihan.</p>
+          <p class="empty-state-hint">Semua cicilan sudah lunas, atau belum ada barang yang dicatat.</p>
+          <a href="/admin/barang" class="btn-outline">Lihat daftar barang</a>
+        </div>
       <% } else { %>
         <form action="/admin/pembayaran" method="POST" class="form-grid">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -56,7 +60,7 @@
             <label for="catatan">Catatan (Opsional)</label>
             <input id="catatan" name="catatan" type="text" value="<%= values.catatan || '' %>">
           </div>
-          <div class="field field-action">
+          <div class="field field-action form-sticky">
             <button type="submit" class="btn-primary">Simpan pembayaran</button>
           </div>
         </form>
@@ -87,7 +91,7 @@
                   <td><%= formatTanggalId(p.tanggal) %></td>
                   <td><%= p.user_nama %></td>
                   <td><a href="/admin/barang/<%= p.item_id %>" class="item-title-link"><%= p.item_nama %></a></td>
-                  <td><%= formatRupiah(p.jumlah) %></td>
+                  <td class="num"><%= formatRupiah(p.jumlah) %></td>
                   <td><%= p.metode || 'CASH' %></td>
                   <td>
                     <span class="status-text <%= p.dibatalkan_pada ? 'status-terlambat' : 'status-lancar' %>">
@@ -118,7 +122,7 @@
                 <span class="muted"><%= formatTanggalId(p.tanggal) %> &bull; <%= p.metode || 'CASH' %></span>
               </div>
               <div class="mobile-card-right">
-                <strong class="<%= p.dibatalkan_pada ? 'status-terlambat' : 'status-lancar' %>">
+                <strong class="history-amount <%= p.dibatalkan_pada ? 'is-cancelled' : '' %>">
                   <%= formatRupiah(p.jumlah) %>
                 </strong>
                 <% if (!p.dibatalkan_pada) { %>

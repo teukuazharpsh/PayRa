@@ -53,6 +53,9 @@ function hitungRingkasanUser(items = []) {
   let totalSisaHutang = 0;
   let totalCicilanBulanan = 0;
   let jumlahBarangAktif = 0;
+  let jumlahTerlambat = 0;
+  let tempoTerdekat = null;
+  let hariMenujuTempoTerdekat = null;
 
   for (const item of items) {
     const ringkasan = item.ringkasan || {};
@@ -66,6 +69,14 @@ function hitungRingkasanUser(items = []) {
           ? ringkasan.cicilanTerakhir
           : ringkasan.cicilanPerBulan;
       totalCicilanBulanan += Math.min(sisa, Number(cicilanBulanIni) || 0);
+
+      if (ringkasan.status === 'terlambat') jumlahTerlambat += 1;
+
+      const tempo = ringkasan.jatuhTempoBerikutnya;
+      if (tempo && (tempoTerdekat === null || tempo < tempoTerdekat)) {
+        tempoTerdekat = tempo;
+        hariMenujuTempoTerdekat = ringkasan.hariMenujuTempo ?? null;
+      }
     }
   }
 
@@ -73,7 +84,10 @@ function hitungRingkasanUser(items = []) {
     totalSisaHutang,
     totalCicilanBulanan,
     jumlahBarangAktif,
-    jumlahBarang: items.length
+    jumlahBarang: items.length,
+    jumlahTerlambat,
+    tempoTerdekat,
+    hariMenujuTempoTerdekat
   };
 }
 

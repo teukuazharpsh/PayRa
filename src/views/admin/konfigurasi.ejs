@@ -81,7 +81,7 @@
         Unduh salinan database SQLite, unggah cadangan ke Google Drive, atau pulihkan dari berkas <code>.db</code>.
       </p>
 
-      <div class="form-actions" style="margin-bottom: 1.25rem;">
+      <div class="form-actions panel-actions">
         <a href="/admin/konfigurasi/backup/unduh" class="btn-outline">Unduh Cadangan (.db)</a>
 
         <% if (gdriveAktif) { %>
@@ -93,16 +93,19 @@
       </div>
 
       <% if (!gdriveAktif) { %>
-        <p class="muted" style="margin-bottom: 1.25rem;">
+        <p class="muted panel-note">
           Google Drive API belum aktif. Isi <code>GDRIVE_CLIENT_ID</code>, <code>GDRIVE_CLIENT_SECRET</code>, dan <code>GDRIVE_REFRESH_TOKEN</code> di berkas <code>.env</code> lalu restart server.
         </p>
       <% } else { %>
-        <div style="margin-bottom: 1.5rem;">
-          <h3 style="margin-bottom: 0.65rem;">Riwayat Backup di Google Drive</h3>
+        <div class="panel-section">
+          <h3>Riwayat backup di Google Drive</h3>
           <% if (gdriveError) { %>
             <div class="alert alert-error" role="alert"><%= gdriveError %></div>
           <% } else if (gdriveFiles.length === 0) { %>
-            <p class="empty-state">Belum ada berkas backup Payra di Google Drive.</p>
+            <div class="empty-state">
+              <p>Belum ada berkas backup Payra di Google Drive.</p>
+              <p class="empty-state-hint">Tekan "Backup ke Google Drive" untuk membuat salinan pertama.</p>
+            </div>
           <% } else { %>
             <div class="table-wrap desktop-table">
               <table>
@@ -119,7 +122,7 @@
                     <tr>
                       <td><strong><%= f.name %></strong></td>
                       <td><%= f.createdTime ? f.createdTime.slice(0, 19).replace('T', ' ') : '-' %></td>
-                      <td><%= f.size ? Math.ceil(Number(f.size) / 1024) + ' KB' : '-' %></td>
+                      <td class="num"><%= f.size ? Math.ceil(Number(f.size) / 1024) + ' KB' : '-' %></td>
                       <td>
                         <form action="/admin/konfigurasi/restore/gdrive" method="POST" class="inline-form">
                           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -154,15 +157,15 @@
         </div>
       <% } %>
 
-      <div style="border-top: 1px solid var(--border); padding-top: 1.15rem;">
-        <h3 style="margin-bottom: 0.65rem;">Pulihkan dari Upload Berkas (.db)</h3>
+      <div class="panel-section">
+        <h3>Pulihkan dari upload berkas (.db)</h3>
         <form action="/admin/konfigurasi/restore/upload" method="POST" enctype="multipart/form-data" class="form-grid">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="field">
             <label for="backup_db">Pilih berkas SQLite (.db)</label>
             <input id="backup_db" name="backup_db" type="file" accept=".db" required>
           </div>
-          <div class="field field-action">
+          <div class="field field-action form-sticky">
             <button type="submit" class="btn-primary">Upload &amp; Pulihkan</button>
           </div>
         </form>

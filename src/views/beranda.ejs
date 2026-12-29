@@ -4,10 +4,11 @@
   <%- include('partials/head') %>
   <title>Beranda - Payra</title>
 </head>
-<body>
+<body class="auth-layout">
   <main class="auth-container">
     <section class="card">
       <header class="card-header">
+        <span class="auth-eyebrow">Buku cicilan</span>
         <h1>Payra</h1>
         <p class="subtitle">
           Halo, <strong><%= user.nama %></strong>
@@ -15,10 +16,15 @@
         </p>
       </header>
 
-      <form action="/keluar" method="POST">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button type="submit" class="btn-outline btn-full">Keluar</button>
-      </form>
+      <div class="auth-actions">
+        <a href="<%= user.role === 'admin' ? '/admin' : '/dasbor' %>" class="btn-primary btn-full">
+          Buka <%= user.role === 'admin' ? 'ringkasan admin' : 'dasbor cicilan' %>
+        </a>
+        <form action="/keluar" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn-outline btn-full">Keluar</button>
+        </form>
+      </div>
     </section>
   </main>
 </body>

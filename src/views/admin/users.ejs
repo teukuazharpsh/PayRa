@@ -28,7 +28,7 @@
           <label for="no_hp">Nomor HP</label>
           <input id="no_hp" name="no_hp" type="tel" placeholder="08xxxxxxxxxx" value="<%= values.no_hp || '' %>" required>
         </div>
-        <div class="field field-action">
+        <div class="field field-action form-sticky">
           <button type="submit" class="btn-primary">Tambah user</button>
         </div>
       </form>
@@ -37,7 +37,10 @@
     <section class="panel">
       <h2>Daftar user</h2>
       <% if (users.length === 0) { %>
-        <p class="empty-state">Belum ada user terdaftar.</p>
+        <div class="empty-state">
+          <p>Belum ada user terdaftar.</p>
+          <p class="empty-state-hint">Tambahkan user lewat formulir di atas, lalu ID acak akan dibuat otomatis.</p>
+        </div>
       <% } else { %>
         <div class="table-wrap desktop-table">
           <table>

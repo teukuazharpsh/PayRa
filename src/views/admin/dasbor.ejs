@@ -45,7 +45,11 @@
       </div>
 
       <% if (ringkasan.daftarTagihanPerUser.length === 0) { %>
-        <p class="empty-state">Belum ada barang yang dicatat.</p>
+        <div class="empty-state">
+          <p>Belum ada barang yang dicatat.</p>
+          <p class="empty-state-hint">Mulai dengan menambahkan user, lalu catat barang cicilannya.</p>
+          <a href="/admin/barang/tambah" class="btn-outline">Tambah barang pertama</a>
+        </div>
       <% } else { %>
         <div class="tagihan-grup-list">
           <% ringkasan.daftarTagihanPerUser.forEach((grup) => { %>
@@ -77,8 +81,8 @@
                       <tr>
                         <th>Barang</th>
                         <th>Cicilan</th>
-                        <th>Per Bulan</th>
-                        <th>Sisa</th>
+                        <th class="num">Per Bulan</th>
+                        <th class="num">Sisa</th>
                         <th>Tempo</th>
                         <th>Status</th>
                       </tr>
@@ -88,10 +92,17 @@
                         <% const bayarPerBulan = item.ringkasan.cicilanKe === item.tenor ? item.ringkasan.cicilanTerakhir : item.ringkasan.cicilanPerBulan; %>
                         <tr>
                           <td><a href="/admin/barang/<%= item.id %>" class="item-title-link"><%= item.nama %></a></td>
-                          <td><%= item.ringkasan.cicilanKe %>/<%= item.tenor %></td>
-                          <td><%= formatRupiah(bayarPerBulan) %></td>
-                          <td><%= formatRupiah(item.ringkasan.sisaTagihan) %></td>
-                          <td><%= item.ringkasan.jatuhTempoBerikutnya ? formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '-' %></td>
+                          <td>
+                            <span class="num-inline"><%= item.ringkasan.jumlahCicilanLunas %>/<%= item.tenor %></span>
+                            <span class="prog" aria-hidden="true">
+                              <% for (let i = 1; i <= item.tenor; i += 1) { %>
+                                <span class="prog-seg<%= i <= item.ringkasan.jumlahCicilanLunas ? ' is-done' : (i === item.ringkasan.jumlahCicilanLunas + 1 && item.ringkasan.sisaTagihan > 0 ? ' is-next' : '') %>"></span>
+                              <% } %>
+                            </span>
+                          </td>
+                          <td class="num"><%= formatRupiah(bayarPerBulan) %></td>
+                          <td class="num"><%= formatRupiah(item.ringkasan.sisaTagihan) %></td>
+                          <td class="num"><%= item.ringkasan.jatuhTempoBerikutnya ? formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '-' %></td>
                           <td>
                             <span class="status-text status-<%= item.ringkasan.status %>">
                               <%= item.ringkasan.status === 'lunas' ? 'Lunas' : item.ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
@@ -110,7 +121,12 @@
                       <div class="mobile-card-left">
                         <strong><%= item.nama %></strong>
                         <span class="muted">
-                          Cicilan <%= item.ringkasan.cicilanKe %>/<%= item.tenor %> &bull; <%= formatRupiah(bayarPerBulan) %>/bln<%= item.ringkasan.jatuhTempoBerikutnya ? ', tempo ' + formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '' %>
+                          Cicilan <%= item.ringkasan.jumlahCicilanLunas %>/<%= item.tenor %> &bull; <%= formatRupiah(bayarPerBulan) %>/bln<%= item.ringkasan.jatuhTempoBerikutnya ? ', tempo ' + formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '' %>
+                        </span>
+                        <span class="prog" aria-hidden="true">
+                          <% for (let i = 1; i <= item.tenor; i += 1) { %>
+                            <span class="prog-seg<%= i <= item.ringkasan.jumlahCicilanLunas ? ' is-done' : (i === item.ringkasan.jumlahCicilanLunas + 1 && item.ringkasan.sisaTagihan > 0 ? ' is-next' : '') %>"></span>
+                          <% } %>
                         </span>
                       </div>
                       <div class="mobile-card-right">

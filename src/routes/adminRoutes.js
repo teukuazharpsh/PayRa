@@ -44,8 +44,10 @@ const {
   ambilRingkasanAdmin
 } = require('../services/adminService');
 
+const formatterAngka = new Intl.NumberFormat('id-ID');
+
 function formatRupiah(angka) {
-  return 'Rp' + Number(angka || 0).toLocaleString('id-ID').replace(/\./g, ' ');
+  return 'Rp' + formatterAngka.format(Number(angka || 0)).replace(/\./g, ' ');
 }
 
 const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -70,6 +72,51 @@ function formatBulanTahun(isoDate) {
   }
   const [tahun, bulan] = isoDate.split('-').map(Number);
   return `${BULAN_PANJANG[bulan - 1] || ''} ${tahun}`.trim();
+}
+
+// Status Git dipakai hanya untuk informasi di halaman Konfigurasi.
+// Perintah git relatif lambat, jadi hasilnya disimpan sebentar dan
+// diperbarui di latar belakang agar halaman tidak ikut menunggu.
+const TTL_STATUS_GIT_MS = 30000;
+let cacheStatusGit = { nilai: null, waktu: 0, sedang: null };
+
+function perbaruiStatusGit() {
+  if (cacheStatusGit.sedang) {
+    return cacheStatusGit.sedang;
+  }
+  const target = cacheStatusGit;
+  target.sedang = cekStatusGit()
+    .then((nilai) => {
+      if (cacheStatusGit === target) {
+        target.nilai = nilai;
+        target.waktu = Date.now();
+        target.sedang = null;
+      }
+      return nilai;
+    })
+    .catch((err) => {
+      if (cacheStatusGit === target) {
+        target.sedang = null;
+      }
+      throw err;
+    });
+  return target.sedang;
+}
+
+function ambilStatusGit() {
+  if (cacheStatusGit.nilai && Date.now() - cacheStatusGit.waktu < TTL_STATUS_GIT_MS) {
+    return Promise.resolve(cacheStatusGit.nilai);
+  }
+  if (cacheStatusGit.nilai) {
+    // Tampilkan nilai lama, segarkan di latar belakang.
+    perbaruiStatusGit().catch(() => {});
+    return Promise.resolve(cacheStatusGit.nilai);
+  }
+  return perbaruiStatusGit();
+}
+
+function lupakanStatusGit() {
+  cacheStatusGit = { nilai: null, waktu: 0, sedang: null };
 }
 
 function createAdminRoutes({ db }) {
@@ -400,7 +447,7 @@ function createAdminRoutes({ db }) {
 
   // --- Konfigurasi, Update OTA, & Backup/Restore ---
   async function renderKonfigurasi(res, extra = {}, statusCode = 200) {
-    const gitStatus = await cekStatusGit();
+    const gitStatus = await ambilStatusGit();
     const gdriveAktif = isGdriveConfigured();
     let gdriveFiles = [];
     let gdriveError = null;
@@ -446,6 +493,7 @@ function createAdminRoutes({ db }) {
     try {
       const updateHasil = await jalankanUpdateOta();
       if (updateHasil.diperbarui) {
+        lupakanStatusGit();
         jadwalkanRestart({ closeDb });
       }
       return renderKonfigurasi(res, {
@@ -546,6 +594,10 @@ function createAdminRoutes({ db }) {
       return renderKonfigurasi(res, { error: err.message }, 400);
     }
   });
+
+  // Hangatkan status Git agar halaman Konfigurasi tidak perlu menunggu
+  // perintah git pada pembukaan pertama.
+  perbaruiStatusGit().catch(() => {});
 
   return router;
 }

@@ -69,6 +69,12 @@ node src/cli/createAdmin.js --nama "Nama Admin" --username "admin" --password "k
 
 Buka `http://localhost:5000/masuk` di browser.
 
+## Kinerja
+- Font (Plus Jakarta Sans & Newsreader) disajikan sendiri dari `public/fonts`, tidak lagi memanggil Google Fonts, sehingga halaman tidak menunggu jaringan pihak ketiga. Lisensi OFL tersedia di folder yang sama.
+- Semua respons teks (HTML, CSS, JS) dikompresi Brotli/gzip oleh middleware `compression`.
+- Aset statis di-cache browser selama 30 hari. Jika mengubah `styles.css`, `theme.js`, `masuk.js`, atau `kalkulator.js`, naikkan angka `?v=` di `src/views/partials/head.ejs` dan view terkait agar pengguna menerima versi baru.
+- Jalankan dengan `NODE_ENV=production` agar template EJS di-cache dan tidak dibaca ulang dari disk setiap permintaan.
+
 ## Pengujian
 Jalankan seluruh unit test dan integration test:
 

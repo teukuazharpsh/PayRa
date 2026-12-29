@@ -1,3 +1,20 @@
+/* Font disajikan sendiri (tanpa Google Fonts) agar halaman tidak menunggu pihak ketiga. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/plus-jakarta-sans.woff2?v=1') format('woff2');
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/newsreader.woff2?v=1') format('woff2');
+}
+
 /* Tema "Buku Kas" (admin) + "Tempo" (user) */
 :root {
   --bg: #E9EDE4;

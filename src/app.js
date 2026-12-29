@@ -1,6 +1,7 @@
 const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
+const compression = require('compression');
 const { getDb } = require('./db/connection');
 const { runMigrations } = require('./db/migrate');
 const { createLoginRateLimiter } = require('./services/rateLimitService');
@@ -31,8 +32,8 @@ function createApp({ db, rateLimiter } = {}) {
         directives: {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'"],
-          styleSrc: ["'self'", 'https://fonts.googleapis.com'],
-          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          styleSrc: ["'self'"],
+          fontSrc: ["'self'"],
           imgSrc: ["'self'", 'data:'],
           formAction: ["'self'"],
           frameAncestors: ["'none'"],
@@ -44,10 +45,19 @@ function createApp({ db, rateLimiter } = {}) {
 
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
+  if (process.env.NODE_ENV === 'production') {
+    app.enable('view cache');
+  }
 
+  app.use(compression());
   app.use(express.urlencoded({ extended: true }));
   app.use(express.json());
-  app.use(express.static(path.join(__dirname, '..', 'public')));
+  app.use(
+    express.static(path.join(__dirname, '..', 'public'), {
+      maxAge: '30d',
+      immutable: true
+    })
+  );
 
   app.get('/health', (req, res) => {
     res.status(200).json({

@@ -1,18 +1,22 @@
+const formatterTanggalJakarta = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Jakarta',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit'
+});
+
+const formatterJamJakarta = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Jakarta',
+  hour: '2-digit',
+  hour12: false
+});
+
 function hariIniJakarta(date = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(date);
+  return formatterTanggalJakarta.format(date);
 }
 
 function sapaanWaktuJakarta(date = new Date()) {
-  const jamStr = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Jakarta',
-    hour: '2-digit',
-    hour12: false
-  }).format(date);
+  const jamStr = formatterJamJakarta.format(date);
   const jam = Number(jamStr) % 24;
 
   if (jam >= 4 && jam < 11) return 'Selamat pagi';

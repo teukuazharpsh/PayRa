@@ -101,6 +101,35 @@ const MIGRATIONS = [
       ALTER TABLE items ADD COLUMN sumber_dana TEXT NOT NULL DEFAULT 'Transfer Mandiri';
       UPDATE items SET sumber_dana = 'Transfer Mandiri';
     `
+  },
+  {
+    id: '007_pulihkan_metode_pembayaran',
+    // Sebagian database pernah menjalankan migrasi sementara yang mengubah
+    // kolom payments.metode menjadi payments.sumber_dana, lalu kodenya
+    // dikembalikan. Migrasi ini memulihkan kolom metode agar sesuai kode.
+    run(db) {
+      const kolom = db
+        .prepare('PRAGMA table_info(payments)')
+        .all()
+        .map((k) => k.name);
+
+      if (!kolom.includes('metode')) {
+        db.exec("ALTER TABLE payments ADD COLUMN metode TEXT NOT NULL DEFAULT 'CASH';");
+        if (kolom.includes('sumber_dana')) {
+          db.exec(
+            "UPDATE payments SET metode = CASE WHEN lower(sumber_dana) = 'cash' THEN 'CASH' ELSE 'Transfer' END"
+          );
+        }
+      }
+
+      if (kolom.includes('sumber_dana')) {
+        try {
+          db.exec('ALTER TABLE payments DROP COLUMN sumber_dana;');
+        } catch {
+          // Kolom sisa ini tidak dipakai kode; abaikan bila SQLite menolak.
+        }
+      }
+    }
   }
 ];
 
@@ -120,7 +149,11 @@ function runMigrations(db) {
     if (!sudahAda) {
       db.exec('BEGIN');
       try {
-        db.exec(migration.sql);
+        if (typeof migration.run === 'function') {
+          migration.run(db);
+        } else {
+          db.exec(migration.sql);
+        }
         catatMigrasi.run(migration.id);
         db.exec('COMMIT');
       } catch (err) {

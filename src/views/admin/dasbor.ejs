@@ -44,60 +44,86 @@
         <h2>Daftar tagihan</h2>
       </div>
 
-      <% if (ringkasan.daftarTagihan.length === 0) { %>
+      <% if (ringkasan.daftarTagihanPerUser.length === 0) { %>
         <p class="empty-state">Belum ada barang yang dicatat.</p>
       <% } else { %>
-        <div class="table-wrap desktop-table">
-          <table>
-            <thead>
-              <tr>
-                <th>User</th>
-                <th>Barang</th>
-                <th>Cicilan</th>
-                <th>Per Bulan</th>
-                <th>Sisa</th>
-                <th>Tempo</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% ringkasan.daftarTagihan.forEach((item) => { %>
-                <% const bayarPerBulan = item.ringkasan.cicilanKe === item.tenor ? item.ringkasan.cicilanTerakhir : item.ringkasan.cicilanPerBulan; %>
-                <tr>
-                  <td><strong><%= item.user_nama %></strong></td>
-                  <td><a href="/admin/barang/<%= item.id %>" class="item-title-link"><%= item.nama %></a></td>
-                  <td><%= item.ringkasan.cicilanKe %>/<%= item.tenor %></td>
-                  <td><%= formatRupiah(bayarPerBulan) %></td>
-                  <td><%= formatRupiah(item.ringkasan.sisaTagihan) %></td>
-                  <td><%= item.ringkasan.jatuhTempoBerikutnya ? formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '-' %></td>
-                  <td>
-                    <span class="status-text status-<%= item.ringkasan.status %>">
-                      <%= item.ringkasan.status === 'lunas' ? 'Lunas' : item.ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
-                    </span>
-                  </td>
-                </tr>
-              <% }) %>
-            </tbody>
-          </table>
-        </div>
+        <div class="tagihan-grup-list">
+          <% ringkasan.daftarTagihanPerUser.forEach((grup) => { %>
+            <details class="tagihan-grup">
+              <summary class="tagihan-grup-head">
+                <div class="tagihan-grup-user">
+                  <strong><%= grup.user_nama %></strong>
+                  <span class="muted">
+                    <%= grup.jumlahBarang %> barang<%= grup.user_aktif ? '' : ' \u2022 Nonaktif' %>
+                  </span>
+                </div>
+                <div class="tagihan-grup-metrics">
+                  <div class="tagihan-metrik">
+                    <span class="stat-label">Cicilan / bulan</span>
+                    <strong><%= formatRupiah(grup.totalCicilanPerBulan) %></strong>
+                  </div>
+                  <div class="tagihan-metrik">
+                    <span class="stat-label">Sisa hutang</span>
+                    <strong><%= formatRupiah(grup.totalSisaHutang) %></strong>
+                  </div>
+                  <span class="tagihan-chevron" aria-hidden="true"></span>
+                </div>
+              </summary>
 
-        <div class="mobile-card-list">
-          <% ringkasan.daftarTagihan.forEach((item) => { %>
-            <% const bayarPerBulan = item.ringkasan.cicilanKe === item.tenor ? item.ringkasan.cicilanTerakhir : item.ringkasan.cicilanPerBulan; %>
-            <a href="/admin/barang/<%= item.id %>" class="mobile-tagihan-card">
-              <div class="mobile-card-left">
-                <strong><%= item.user_nama %>, <%= item.nama %></strong>
-                <span class="muted">
-                  Cicilan <%= item.ringkasan.cicilanKe %>/<%= item.tenor %> &bull; <%= formatRupiah(bayarPerBulan) %>/bln<%= item.ringkasan.jatuhTempoBerikutnya ? ', tempo ' + formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '' %>
-                </span>
+              <div class="tagihan-grup-body">
+                <div class="table-wrap desktop-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Barang</th>
+                        <th>Cicilan</th>
+                        <th>Per Bulan</th>
+                        <th>Sisa</th>
+                        <th>Tempo</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% grup.daftarTagihan.forEach((item) => { %>
+                        <% const bayarPerBulan = item.ringkasan.cicilanKe === item.tenor ? item.ringkasan.cicilanTerakhir : item.ringkasan.cicilanPerBulan; %>
+                        <tr>
+                          <td><a href="/admin/barang/<%= item.id %>" class="item-title-link"><%= item.nama %></a></td>
+                          <td><%= item.ringkasan.cicilanKe %>/<%= item.tenor %></td>
+                          <td><%= formatRupiah(bayarPerBulan) %></td>
+                          <td><%= formatRupiah(item.ringkasan.sisaTagihan) %></td>
+                          <td><%= item.ringkasan.jatuhTempoBerikutnya ? formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '-' %></td>
+                          <td>
+                            <span class="status-text status-<%= item.ringkasan.status %>">
+                              <%= item.ringkasan.status === 'lunas' ? 'Lunas' : item.ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
+                            </span>
+                          </td>
+                        </tr>
+                      <% }) %>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="mobile-card-list">
+                  <% grup.daftarTagihan.forEach((item) => { %>
+                    <% const bayarPerBulan = item.ringkasan.cicilanKe === item.tenor ? item.ringkasan.cicilanTerakhir : item.ringkasan.cicilanPerBulan; %>
+                    <a href="/admin/barang/<%= item.id %>" class="mobile-tagihan-card">
+                      <div class="mobile-card-left">
+                        <strong><%= item.nama %></strong>
+                        <span class="muted">
+                          Cicilan <%= item.ringkasan.cicilanKe %>/<%= item.tenor %> &bull; <%= formatRupiah(bayarPerBulan) %>/bln<%= item.ringkasan.jatuhTempoBerikutnya ? ', tempo ' + formatTanggalId(item.ringkasan.jatuhTempoBerikutnya, false) : '' %>
+                        </span>
+                      </div>
+                      <div class="mobile-card-right">
+                        <span class="status-text status-<%= item.ringkasan.status %>">
+                          <%= item.ringkasan.status === 'lunas' ? 'Lunas' : item.ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
+                        </span>
+                        <span class="muted">Sisa <%= formatRupiah(item.ringkasan.sisaTagihan) %></span>
+                      </div>
+                    </a>
+                  <% }) %>
+                </div>
               </div>
-              <div class="mobile-card-right">
-                <span class="status-text status-<%= item.ringkasan.status %>">
-                  <%= item.ringkasan.status === 'lunas' ? 'Lunas' : item.ringkasan.status === 'terlambat' ? 'Terlambat' : 'Lancar' %>
-                </span>
-                <span class="muted">Sisa <%= formatRupiah(item.ringkasan.sisaTagihan) %></span>
-              </div>
-            </a>
+            </details>
           <% }) %>
         </div>
       <% } %>

@@ -305,18 +305,47 @@ function ambilRingkasanAdmin(db, hariIni = hariIniJakarta()) {
   let sisaPiutang = 0;
   let totalCicilanPerBulan = 0;
 
+  const perUserMap = new Map();
+
   const daftarTagihan = items.map((item) => {
     const payments = paymentsByItem.get(item.id) || [];
     const ringkasan = hitungRingkasanItem(item, payments, hariIni);
     modalKeluar += item.harga_modal;
     uangMasuk += ringkasan.totalTerbayar;
     sisaPiutang += ringkasan.sisaTagihan;
+
+    const cicilanBulanIni =
+      ringkasan.cicilanKe === item.tenor
+        ? ringkasan.cicilanTerakhir
+        : ringkasan.cicilanPerBulan;
+
     if (ringkasan.sisaTagihan > 0) {
-      totalCicilanPerBulan +=
-        ringkasan.cicilanKe === item.tenor
-          ? ringkasan.cicilanTerakhir
-          : ringkasan.cicilanPerBulan;
+      totalCicilanPerBulan += cicilanBulanIni;
     }
+
+    if (!perUserMap.has(item.user_id)) {
+      perUserMap.set(item.user_id, {
+        user_id: item.user_id,
+        user_nama: item.user_nama,
+        user_no_hp: item.user_no_hp,
+        user_aktif: item.user_aktif,
+        jumlahBarang: 0,
+        totalSisaHutang: 0,
+        totalCicilanPerBulan: 0,
+        daftarTagihan: []
+      });
+    }
+
+    const grup = perUserMap.get(item.user_id);
+    grup.jumlahBarang += 1;
+    grup.totalSisaHutang += ringkasan.sisaTagihan;
+    if (ringkasan.sisaTagihan > 0) {
+      grup.totalCicilanPerBulan += cicilanBulanIni;
+    }
+    grup.daftarTagihan.push({
+      ...item,
+      ringkasan
+    });
 
     return {
       ...item,
@@ -324,12 +353,20 @@ function ambilRingkasanAdmin(db, hariIni = hariIniJakarta()) {
     };
   });
 
+  const daftarTagihanPerUser = Array.from(perUserMap.values()).sort((a, b) => {
+    if (b.totalSisaHutang !== a.totalSisaHutang) {
+      return b.totalSisaHutang - a.totalSisaHutang;
+    }
+    return a.user_nama.localeCompare(b.user_nama, 'id');
+  });
+
   return {
     modalKeluar,
     uangMasuk,
     sisaPiutang,
     totalCicilanPerBulan,
-    daftarTagihan
+    daftarTagihan,
+    daftarTagihanPerUser
   };
 }
 

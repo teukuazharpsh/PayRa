@@ -187,7 +187,7 @@ test('tolak pembayaran yang melebihi sisa tagihan', () => {
   }
 });
 
-test('metode pembayaran mendukung CASH dan Transfer serta menolak metode lain', () => {
+test('sumber dana pembayaran mendukung Spaylater, Transfer Mandiri, dan Cash', () => {
   const { db, userId } = setupDb();
   try {
     const item = buatItem(db, userId, { total_tagihan: 500000, tenor: 2 });
@@ -196,27 +196,34 @@ test('metode pembayaran mendukung CASH dan Transfer serta menolak metode lain', 
       itemId: item.id,
       jumlah: 100000,
       tanggal: '2026-02-10',
-      metode: 'CASH'
+      sumberDana: 'Cash'
     });
-    assert.equal(pCash.metode, 'CASH');
+    assert.equal(pCash.sumber_dana, 'Cash');
 
-    const pTransfer = catatPembayaran(db, {
+    const pSpaylater = catatPembayaran(db, {
       itemId: item.id,
       jumlah: 100000,
       tanggal: '2026-02-11',
-      metode: 'Transfer'
+      sumberDana: 'spaylater'
     });
-    assert.equal(pTransfer.metode, 'Transfer');
+    assert.equal(pSpaylater.sumber_dana, 'Spaylater');
+
+    const pDefault = catatPembayaran(db, {
+      itemId: item.id,
+      jumlah: 100000,
+      tanggal: '2026-02-12'
+    });
+    assert.equal(pDefault.sumber_dana, 'Transfer Mandiri');
 
     assert.throws(
       () =>
         catatPembayaran(db, {
           itemId: item.id,
           jumlah: 100000,
-          tanggal: '2026-02-12',
-          metode: 'Kripto'
+          tanggal: '2026-02-13',
+          sumberDana: 'Kripto'
         }),
-      /CASH atau Transfer/
+      /Spaylater, Transfer Mandiri, atau Cash/
     );
   } finally {
     db.close();

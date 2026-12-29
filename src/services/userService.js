@@ -12,7 +12,7 @@ function ambilDaftarBarangUser(db, userId, hariIni = hariIniJakarta()) {
   return items.map((item) => {
     const payments = db
       .prepare(
-        'SELECT id, item_id, jumlah, tanggal, catatan, metode FROM payments WHERE item_id = ? AND dibatalkan_pada IS NULL ORDER BY tanggal DESC, id DESC'
+        'SELECT id, item_id, jumlah, tanggal, catatan, sumber_dana FROM payments WHERE item_id = ? AND dibatalkan_pada IS NULL ORDER BY tanggal DESC, id DESC'
       )
       .all(item.id);
 
@@ -37,7 +37,7 @@ function ambilDetailBarangUser(db, rawItemId, userId, hariIni = hariIniJakarta()
 
   const payments = db
     .prepare(
-      'SELECT id, item_id, jumlah, tanggal, catatan, metode FROM payments WHERE item_id = ? AND dibatalkan_pada IS NULL ORDER BY tanggal DESC, id DESC'
+      'SELECT id, item_id, jumlah, tanggal, catatan, sumber_dana FROM payments WHERE item_id = ? AND dibatalkan_pada IS NULL ORDER BY tanggal DESC, id DESC'
     )
     .all(item.id);
 

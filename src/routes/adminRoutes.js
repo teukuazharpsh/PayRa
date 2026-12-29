@@ -7,7 +7,9 @@ const { resolveDbPath, closeDb } = require('../db/connection');
 const {
   hariIniJakarta,
   catatPembayaran,
-  batalkanPembayaran
+  batalkanPembayaran,
+  SUMBER_DANA,
+  SUMBER_DANA_DEFAULT
 } = require('../services/cicilanService');
 const {
   cekStatusGit,
@@ -67,6 +69,8 @@ function createAdminRoutes({ db }) {
     res.locals.formatKodeAcak = formatKodeAcak;
     res.locals.hariIni = hariIniJakarta();
     res.locals.activeNav = 'ringkasan';
+    res.locals.sumberDanaList = SUMBER_DANA;
+    res.locals.sumberDanaDefault = SUMBER_DANA_DEFAULT;
     next();
   });
 
@@ -302,9 +306,9 @@ function createAdminRoutes({ db }) {
         ? req.body.catatan.trim()
         : null;
 
-      const metode = req.body.metode || 'CASH';
+      const sumberDana = req.body.sumber_dana || SUMBER_DANA_DEFAULT;
 
-      catatPembayaran(db, { itemId, jumlah, tanggal, catatan, metode });
+      catatPembayaran(db, { itemId, jumlah, tanggal, catatan, sumberDana });
       return res.redirect('/admin/pembayaran');
     } catch (err) {
       const ringkasan = ambilRingkasanAdmin(db);
@@ -347,14 +351,14 @@ function createAdminRoutes({ db }) {
         ? req.body.catatan.trim()
         : null;
 
-      const metode = req.body.metode || 'CASH';
+      const sumberDana = req.body.sumber_dana || SUMBER_DANA_DEFAULT;
 
       catatPembayaran(db, {
         itemId: detail.item.id,
         jumlah,
         tanggal,
         catatan,
-        metode
+        sumberDana
       });
       return res.redirect(`/admin/barang/${detail.item.id}`);
     } catch (err) {
@@ -364,6 +368,7 @@ function createAdminRoutes({ db }) {
         values: {
           jumlah: req.body.jumlah || '',
           tanggal: req.body.tanggal || hariIniJakarta(),
+          sumber_dana: req.body.sumber_dana || SUMBER_DANA_DEFAULT,
           catatan: req.body.catatan || ''
         }
       });

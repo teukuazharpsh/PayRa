@@ -120,15 +120,11 @@ function hitungRingkasanItem(item, payments = [], hariIni = hariIniJakarta()) {
   };
 }
 
-const SUMBER_DANA = ['Spaylater', 'Transfer Mandiri', 'Cash'];
-const SUMBER_DANA_DEFAULT = 'Transfer Mandiri';
-
-function validasiSumberDana(sumberDana = SUMBER_DANA_DEFAULT) {
-  const teks = typeof sumberDana === 'string' ? sumberDana.trim().toLowerCase() : '';
-  if (teks === 'spaylater' || teks === 'spay later') return 'Spaylater';
-  if (teks === 'transfer mandiri' || teks === 'transfer') return 'Transfer Mandiri';
-  if (teks === 'cash' || teks === 'tunai') return 'Cash';
-  throw new Error('Sumber dana harus Spaylater, Transfer Mandiri, atau Cash');
+function validasiMetodePembayaran(metode = 'CASH') {
+  const teks = typeof metode === 'string' ? metode.trim().toLowerCase() : '';
+  if (teks === 'cash') return 'CASH';
+  if (teks === 'transfer') return 'Transfer';
+  throw new Error('Metode pembayaran harus CASH atau Transfer');
 }
 
 function validasiPembayaran(sisaTagihan, jumlah) {
@@ -140,8 +136,8 @@ function validasiPembayaran(sisaTagihan, jumlah) {
   }
 }
 
-function catatPembayaran(db, { itemId, jumlah, tanggal, catatan = null, sumberDana = SUMBER_DANA_DEFAULT }) {
-  const sumberDanaSah = validasiSumberDana(sumberDana);
+function catatPembayaran(db, { itemId, jumlah, tanggal, catatan = null, metode = 'CASH' }) {
+  const metodeSah = validasiMetodePembayaran(metode);
   db.exec('BEGIN IMMEDIATE');
   try {
     const item = db.prepare('SELECT * FROM items WHERE id = ?').get(itemId);
@@ -160,9 +156,9 @@ function catatPembayaran(db, { itemId, jumlah, tanggal, catatan = null, sumberDa
 
     const result = db
       .prepare(
-        'INSERT INTO payments (item_id, jumlah, tanggal, catatan, sumber_dana) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO payments (item_id, jumlah, tanggal, catatan, metode) VALUES (?, ?, ?, ?, ?)'
       )
-      .run(itemId, jumlah, tanggal, catatan, sumberDanaSah);
+      .run(itemId, jumlah, tanggal, catatan, metodeSah);
 
     const payment = db
       .prepare('SELECT * FROM payments WHERE id = ?')
@@ -195,9 +191,6 @@ module.exports = {
   hitungCicilanPerBulan,
   hitungRingkasanItem,
   validasiPembayaran,
-  validasiSumberDana,
   catatPembayaran,
-  batalkanPembayaran,
-  SUMBER_DANA,
-  SUMBER_DANA_DEFAULT
+  batalkanPembayaran
 };

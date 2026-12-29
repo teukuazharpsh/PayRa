@@ -46,12 +46,10 @@
             <input id="tanggal" name="tanggal" type="date" value="<%= values.tanggal || hariIni %>" required>
           </div>
           <div class="field">
-            <label for="sumber_dana">Sumber Dana</label>
-            <select id="sumber_dana" name="sumber_dana" required>
-              <% const sumberTerpilih = values.sumber_dana || sumberDanaDefault; %>
-              <% sumberDanaList.forEach((opsi) => { %>
-                <option value="<%= opsi %>" <%= sumberTerpilih === opsi ? 'selected' : '' %>><%= opsi %></option>
-              <% }) %>
+            <label for="metode">Metode</label>
+            <select id="metode" name="metode" required>
+              <option value="CASH" <%= (values.metode || 'CASH') === 'CASH' ? 'selected' : '' %>>CASH</option>
+              <option value="Transfer" <%= values.metode === 'Transfer' ? 'selected' : '' %>>Transfer</option>
             </select>
           </div>
           <div class="field">
@@ -78,7 +76,7 @@
                 <th>User</th>
                 <th>Barang</th>
                 <th>Jumlah</th>
-                <th>Sumber Dana</th>
+                <th>Metode</th>
                 <th>Status</th>
                 <th>Aksi</th>
               </tr>
@@ -90,7 +88,7 @@
                   <td><%= p.user_nama %></td>
                   <td><a href="/admin/barang/<%= p.item_id %>" class="item-title-link"><%= p.item_nama %></a></td>
                   <td><%= formatRupiah(p.jumlah) %></td>
-                  <td><%= p.sumber_dana || 'Transfer Mandiri' %></td>
+                  <td><%= p.metode || 'CASH' %></td>
                   <td>
                     <span class="status-text <%= p.dibatalkan_pada ? 'status-terlambat' : 'status-lancar' %>">
                       <%= p.dibatalkan_pada ? 'Dibatalkan' : 'Sah' %>
@@ -117,7 +115,7 @@
             <div class="mobile-tagihan-card <%= p.dibatalkan_pada ? 'row-cancelled' : '' %>">
               <div class="mobile-card-left">
                 <strong><%= p.user_nama %>, <%= p.item_nama %></strong>
-                <span class="muted"><%= formatTanggalId(p.tanggal) %> &bull; <%= p.sumber_dana || 'Transfer Mandiri' %></span>
+                <span class="muted"><%= formatTanggalId(p.tanggal) %> &bull; <%= p.metode || 'CASH' %></span>
               </div>
               <div class="mobile-card-right">
                 <strong class="<%= p.dibatalkan_pada ? 'status-terlambat' : 'status-lancar' %>">

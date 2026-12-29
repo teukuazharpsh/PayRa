@@ -35,7 +35,10 @@
                 <tr>
                   <td><strong><%= item.nama %></strong></td>
                   <td><%= item.user_nama %></td>
-                  <td><%= formatRupiah(item.harga_modal) %></td>
+                  <td>
+                    <%= formatRupiah(item.harga_modal) %>
+                    <br><small class="muted"><%= item.sumber_dana || 'Transfer Mandiri' %></small>
+                  </td>
                   <td><%= formatRupiah(item.total_tagihan) %></td>
                   <td><%= formatRupiah(item.ringkasan.sisaTagihan) %></td>
                   <td>
@@ -58,7 +61,7 @@
             <a href="/admin/barang/<%= item.id %>" class="mobile-tagihan-card">
               <div class="mobile-card-left">
                 <strong><%= item.nama %></strong>
-                <span class="muted"><%= item.user_nama %> &bull; <%= item.ringkasan.cicilanKe %>/<%= item.tenor %></span>
+                <span class="muted"><%= item.user_nama %> &bull; <%= item.sumber_dana || 'Transfer Mandiri' %> &bull; <%= item.ringkasan.cicilanKe %>/<%= item.tenor %></span>
               </div>
               <div class="mobile-card-right">
                 <span class="status-text status-<%= item.ringkasan.status %>">

@@ -84,6 +84,37 @@ test('adminService: tambah/ubah barang, catat/batalkan pembayaran, dan ringkasan
       tanggal_jatuh_tempo: '10'
     });
 
+    // Sumber dana default untuk barang tanpa isian
+    assert.equal(item1.sumber_dana, 'Transfer Mandiri');
+
+    // Sumber dana bisa diubah, dan nilai di luar daftar ditolak
+    const item1UbahSumber = ubahBarang(db, item1.id, {
+      user_id: u.id,
+      nama: 'Kulkas',
+      sumber_dana: 'Spaylater',
+      harga_modal: '2000000',
+      total_tagihan: '2400000',
+      tenor: '6',
+      tanggal_mulai: '2026-01-10',
+      tanggal_jatuh_tempo: '10'
+    });
+    assert.equal(item1UbahSumber.sumber_dana, 'Spaylater');
+
+    assert.throws(
+      () =>
+        tambahBarang(db, {
+          user_id: u.id,
+          nama: 'TV',
+          sumber_dana: 'Kripto',
+          harga_modal: '1000000',
+          total_tagihan: '1200000',
+          tenor: '3',
+          tanggal_mulai: '2026-01-10',
+          tanggal_jatuh_tempo: '10'
+        }),
+      /Sumber dana/
+    );
+
     const p1 = catatPembayaran(db, {
       itemId: item1.id,
       jumlah: 400000,

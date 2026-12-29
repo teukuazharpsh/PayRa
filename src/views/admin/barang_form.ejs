@@ -55,6 +55,16 @@
             </div>
           </div>
 
+          <div class="field">
+            <label for="sumber_dana">Sumber dana</label>
+            <select id="sumber_dana" name="sumber_dana" required>
+              <% const sumberTerpilih = values.sumber_dana || sumberDanaDefault; %>
+              <% sumberDanaList.forEach((opsi) => { %>
+                <option value="<%= opsi %>" <%= sumberTerpilih === opsi ? 'selected' : '' %>><%= opsi %></option>
+              <% }) %>
+            </select>
+          </div>
+
           <div class="form-grid-3">
             <div class="field">
               <label for="tenor">Tenor (bulan)</label>

@@ -23,6 +23,7 @@
       <div class="stat-card">
         <span class="stat-label">Harga modal</span>
         <strong class="stat-value"><%= formatRupiah(item.harga_modal) %></strong>
+        <small class="stat-sub">Sumber dana: <%= item.sumber_dana || 'Transfer Mandiri' %></small>
       </div>
       <div class="stat-card">
         <span class="stat-label">Total tagihan</span>

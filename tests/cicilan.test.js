@@ -54,6 +54,16 @@ test('sapaanWaktuJakarta mengembalikan sapaan sesuai jam Asia/Jakarta', () => {
   assert.equal(sapaanWaktuJakarta(new Date('2026-12-26T15:00:00Z')), 'Selamat malam');  // 22:00 WIB
 });
 
+test('barang tanpa isian sumber dana tersimpan sebagai Transfer Mandiri', () => {
+  const { db, userId } = setupDb();
+  try {
+    const item = buatItem(db, userId);
+    assert.equal(item.sumber_dana, 'Transfer Mandiri');
+  } finally {
+    db.close();
+  }
+});
+
 test('hitungCicilanPerBulan: sisa pembulatan masuk ke cicilan terakhir', () => {
   const hasil = hitungCicilanPerBulan(1000000, 3);
   assert.equal(hasil.cicilanPerBulan, 333333);

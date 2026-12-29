@@ -94,6 +94,13 @@ const MIGRATIONS = [
       ALTER TABLE users ADD COLUMN kode_acak TEXT;
       CREATE UNIQUE INDEX IF NOT EXISTS idx_users_kode_acak ON users(kode_acak) WHERE kode_acak IS NOT NULL;
     `
+  },
+  {
+    id: '006_item_sumber_dana',
+    sql: `
+      ALTER TABLE items ADD COLUMN sumber_dana TEXT NOT NULL DEFAULT 'Transfer Mandiri';
+      UPDATE items SET sumber_dana = 'Transfer Mandiri';
+    `
   }
 ];
 

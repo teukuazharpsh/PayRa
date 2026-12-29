@@ -31,6 +31,8 @@ const {
   parseId,
   parseBilanganBulat,
   validasiTanggalIso,
+  SUMBER_DANA,
+  SUMBER_DANA_DEFAULT,
   daftarUser,
   ambilUserById,
   tambahUser,
@@ -67,6 +69,8 @@ function createAdminRoutes({ db }) {
     res.locals.formatKodeAcak = formatKodeAcak;
     res.locals.hariIni = hariIniJakarta();
     res.locals.activeNav = 'ringkasan';
+    res.locals.sumberDanaList = SUMBER_DANA;
+    res.locals.sumberDanaDefault = SUMBER_DANA_DEFAULT;
     next();
   });
 

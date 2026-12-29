@@ -145,6 +145,17 @@ function ubahStatusAktifUser(db, id, aktif) {
   return ambilUserById(db, user.id);
 }
 
+const SUMBER_DANA = ['Spaylater', 'Transfer Mandiri', 'Cash'];
+const SUMBER_DANA_DEFAULT = 'Transfer Mandiri';
+
+function validasiSumberDana(sumberDana = SUMBER_DANA_DEFAULT) {
+  const teks = typeof sumberDana === 'string' ? sumberDana.trim().toLowerCase() : '';
+  if (teks === 'spaylater' || teks === 'spay later') return 'Spaylater';
+  if (teks === 'transfer mandiri' || teks === 'transfer') return 'Transfer Mandiri';
+  if (teks === 'cash' || teks === 'tunai') return 'Cash';
+  throw new Error('Sumber dana harus Spaylater, Transfer Mandiri, atau Cash');
+}
+
 function validasiDataBarang(db, input) {
   const userId = parseId(input.user_id, 'User');
   const user = ambilUserById(db, userId);
@@ -156,6 +167,8 @@ function validasiDataBarang(db, input) {
   if (!nama) {
     throw new Error('Nama barang wajib diisi');
   }
+
+  const sumberDana = validasiSumberDana(input.sumber_dana);
 
   const hargaModal = parseBilanganBulat(input.harga_modal, 'Harga modal', { minimal: 0 });
   const totalTagihan = parseBilanganBulat(input.total_tagihan, 'Total tagihan', { minimal: 1 });
@@ -177,6 +190,7 @@ function validasiDataBarang(db, input) {
   return {
     user_id: userId,
     nama,
+    sumber_dana: sumberDana,
     harga_modal: hargaModal,
     total_tagihan: totalTagihan,
     tenor,
@@ -191,13 +205,14 @@ function tambahBarang(db, input) {
   const res = db
     .prepare(
       `INSERT INTO items (
-        user_id, nama, harga_modal, total_tagihan, tenor,
+        user_id, nama, sumber_dana, harga_modal, total_tagihan, tenor,
         tanggal_mulai, tanggal_jatuh_tempo, catatan
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       data.user_id,
       data.nama,
+      data.sumber_dana,
       data.harga_modal,
       data.total_tagihan,
       data.tenor,
@@ -232,12 +247,13 @@ function ubahBarang(db, id, input) {
 
   db.prepare(
     `UPDATE items
-     SET user_id = ?, nama = ?, harga_modal = ?, total_tagihan = ?,
+     SET user_id = ?, nama = ?, sumber_dana = ?, harga_modal = ?, total_tagihan = ?,
          tenor = ?, tanggal_mulai = ?, tanggal_jatuh_tempo = ?, catatan = ?
      WHERE id = ?`
   ).run(
     data.user_id,
     data.nama,
+    data.sumber_dana,
     data.harga_modal,
     data.total_tagihan,
     data.tenor,
@@ -374,6 +390,9 @@ module.exports = {
   parseId,
   parseBilanganBulat,
   validasiTanggalIso,
+  validasiSumberDana,
+  SUMBER_DANA,
+  SUMBER_DANA_DEFAULT,
   daftarUser,
   ambilUserById,
   tambahUser,

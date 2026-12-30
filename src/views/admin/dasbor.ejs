@@ -39,6 +39,20 @@
       </div>
     </section>
 
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Modal keluar per sumber dana</h2>
+      </div>
+      <div class="summary-grid modal-sumber-grid">
+        <% ringkasan.modalPerSumberDana.forEach((sumber) => { %>
+          <div class="stat-card">
+            <span class="stat-label"><%= sumber.sumberDana %></span>
+            <strong class="stat-value"><%= formatRupiah(sumber.total) %></strong>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+
     <section class="panel desktop-table-panel">
       <div class="panel-header">
         <h2>Daftar tagihan</h2>

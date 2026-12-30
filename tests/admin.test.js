@@ -163,6 +163,46 @@ test('adminService: tambah/ubah barang, catat/batalkan pembayaran, dan ringkasan
   }
 });
 
+test('ambilRingkasanAdmin: modal keluar dibagi per sumber dana dan jumlahnya sama dengan total', async () => {
+  const db = createDatabase(':memory:');
+  runMigrations(db);
+  try {
+    const u = await tambahUser(db, {
+      nama: 'Modal',
+      no_hp: '089988776655',
+      pin: '111111'
+    });
+
+    const tambah = (nama, hargaModal, sumberDana) =>
+      tambahBarang(db, {
+        user_id: u.id,
+        nama,
+        harga_modal: String(hargaModal),
+        total_tagihan: String(hargaModal + 100000),
+        sumber_dana: sumberDana,
+        tenor: '2',
+        tanggal_mulai: '2026-01-10',
+        tanggal_jatuh_tempo: '10'
+      });
+
+    tambah('Kulkas', 1000000, 'Transfer Mandiri');
+    tambah('Mesin Cuci', 500000, 'Spaylater');
+    tambah('TV', 300000, 'Spaylater');
+    tambah('Kipas', 200000, 'Cash');
+
+    const ringkasan = ambilRingkasanAdmin(db, '2026-02-15');
+    assert.deepEqual(ringkasan.modalPerSumberDana, [
+      { sumberDana: 'Spaylater', total: 800000 },
+      { sumberDana: 'Transfer Mandiri', total: 1000000 },
+      { sumberDana: 'Cash', total: 200000 }
+    ]);
+    const totalPerSumberDana = ringkasan.modalPerSumberDana.reduce((s, x) => s + x.total, 0);
+    assert.equal(totalPerSumberDana, ringkasan.modalKeluar);
+  } finally {
+    db.close();
+  }
+});
+
 test('adminRoutes: proteksi role admin & alur HTTP catat dan batalkan pembayaran', async () => {
   const db = createDatabase(':memory:');
   runMigrations(db);
@@ -209,6 +249,10 @@ test('adminRoutes: proteksi role admin & alur HTTP catat dan batalkan pembayaran
     assert.equal(resDasbor.status, 200);
     const htmlDasbor = await resDasbor.text();
     assert.match(htmlDasbor, /Modal keluar/i);
+    assert.match(htmlDasbor, /Modal keluar per sumber dana/i);
+    assert.match(htmlDasbor, /Spaylater/);
+    assert.match(htmlDasbor, /Transfer Mandiri/);
+    assert.match(htmlDasbor, /Cash/);
     assert.match(htmlDasbor, /Uang masuk/i);
     assert.match(htmlDasbor, /Sisa piutang/i);
   } finally {

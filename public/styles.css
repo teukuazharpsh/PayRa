@@ -594,6 +594,14 @@ html[data-theme="dark"] .calc-btn-op {
   margin-bottom: 1.25rem;
 }
 
+.modal-sumber-grid {
+  margin-bottom: 0;
+}
+
+.modal-sumber-grid .stat-value {
+  font-size: 1.35rem;
+}
+
 .mobile-bottom-nav,
 .mobile-only-inline,
 .mobile-card-list,

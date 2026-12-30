@@ -13,13 +13,36 @@
       <a href="/admin/barang/tambah" class="btn-primary">+ Tambah barang</a>
     </div>
 
+    <form method="GET" action="/admin/barang" class="search-bar" role="search">
+      <input
+        type="search"
+        name="q"
+        value="<%= kata %>"
+        placeholder="Cari nama barang atau user..."
+        aria-label="Cari nama barang atau user"
+        autocomplete="off"
+      >
+      <button type="submit" class="btn-primary">Cari</button>
+      <% if (kata) { %>
+        <a href="/admin/barang" class="btn-outline">Reset</a>
+      <% } %>
+    </form>
+
     <section class="panel">
       <% if (items.length === 0) { %>
-        <div class="empty-state">
-          <p>Belum ada barang yang dicatat.</p>
-          <p class="empty-state-hint">Catat barang yang dibeli dengan modal Anda, lalu pantau cicilannya di sini.</p>
-          <a href="/admin/barang/tambah" class="btn-outline">Tambah barang pertama</a>
-        </div>
+        <% if (kata) { %>
+          <div class="empty-state">
+            <p>Tidak ada barang yang cocok dengan "<%= kata %>".</p>
+            <p class="empty-state-hint">Cari nama barang atau nama user lain.</p>
+            <a href="/admin/barang" class="btn-outline">Reset pencarian</a>
+          </div>
+        <% } else { %>
+          <div class="empty-state">
+            <p>Belum ada barang yang dicatat.</p>
+            <p class="empty-state-hint">Catat barang yang dibeli dengan modal Anda, lalu pantau cicilannya di sini.</p>
+            <a href="/admin/barang/tambah" class="btn-outline">Tambah barang pertama</a>
+          </div>
+        <% } %>
       <% } else { %>
         <div class="table-wrap desktop-table">
           <table>

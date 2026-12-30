@@ -233,7 +233,16 @@ function createAdminRoutes({ db }) {
   router.get('/barang', (req, res) => {
     res.locals.activeNav = 'barang';
     const ringkasan = ambilRingkasanAdmin(db);
-    res.render('admin/barang_list', { items: ringkasan.daftarTagihan });
+    const kata = String(req.query.q || '').trim();
+    const kataCari = kata.toLowerCase();
+    const items = kataCari
+      ? ringkasan.daftarTagihan.filter(
+          (it) =>
+            it.nama.toLowerCase().includes(kataCari) ||
+            it.user_nama.toLowerCase().includes(kataCari)
+        )
+      : ringkasan.daftarTagihan;
+    res.render('admin/barang_list', { items, kata });
   });
 
   router.get('/barang/tambah', (req, res) => {

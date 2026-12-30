@@ -260,3 +260,84 @@ test('adminRoutes: proteksi role admin & alur HTTP catat dan batalkan pembayaran
     db.close();
   }
 });
+
+test('adminRoutes: pencarian barang berdasarkan nama barang atau nama user', async () => {
+  const db = createDatabase(':memory:');
+  runMigrations(db);
+  await buatAdminPertama(db, {
+    nama: 'Admin Utama',
+    username: 'adminutama',
+    password: 'passwordKuat123'
+  });
+
+  const user = await tambahUser(db, {
+    nama: 'Siti Aminah',
+    no_hp: '081122334455',
+    pin: '123123'
+  });
+  tambahBarang(db, {
+    user_id: user.id,
+    nama: 'Celana Jeans Biru',
+    harga_modal: '120000',
+    total_tagihan: '122000',
+    tenor: '2',
+    tanggal_mulai: '2026-01-10',
+    tanggal_jatuh_tempo: '10'
+  });
+  tambahBarang(db, {
+    user_id: user.id,
+    nama: 'Kabel Rem Depan Supra',
+    harga_modal: '18000',
+    total_tagihan: '20000',
+    tenor: '2',
+    tanggal_mulai: '2026-01-10',
+    tanggal_jatuh_tempo: '10'
+  });
+
+  const app = createApp({ db });
+  const server = app.listen(0);
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    const resMasuk = await fetch(`${baseUrl}/masuk?tab=admin`);
+    const htmlMasuk = await resMasuk.text();
+    const cookie = (resMasuk.headers.get('set-cookie') || '').split(';')[0];
+    const csrf = htmlMasuk.match(/name="_csrf" value="([^"]+)"/)[1];
+
+    const resLogin = await fetch(`${baseUrl}/masuk/admin`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        _csrf: csrf,
+        username: 'adminutama',
+        password: 'passwordKuat123'
+      })
+    });
+    const adminCookie = (resLogin.headers.get('set-cookie') || '').split(';')[0];
+
+    const cariBarang = async (q) => {
+      const res = await fetch(`${baseUrl}/admin/barang?q=${encodeURIComponent(q)}`, {
+        headers: { cookie: adminCookie }
+      });
+      assert.equal(res.status, 200);
+      return res.text();
+    };
+
+    const hasilNamaBarang = await cariBarang('jeans');
+    assert.match(hasilNamaBarang, /Celana Jeans Biru/);
+    assert.doesNotMatch(hasilNamaBarang, /Kabel Rem Depan Supra/);
+
+    const hasilNamaUser = await cariBarang('siti');
+    assert.match(hasilNamaUser, /Celana Jeans Biru/);
+    assert.match(hasilNamaUser, /Kabel Rem Depan Supra/);
+
+    const hasilKosong = await cariBarang('tidak ada');
+    assert.match(hasilKosong, /Tidak ada barang yang cocok/);
+    assert.match(hasilKosong, /Reset pencarian/);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    db.close();
+  }
+});
